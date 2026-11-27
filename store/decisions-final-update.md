@@ -22,7 +22,7 @@ Owner said YES to all launch features:
 5. One optional daily reminder notification (wedding tomorrow / daily gift), asks permission.
 6. Text size option in Settings.
 7. Pinch to zoom in the Design Studio.
-8. Cloud save + leaderboards/achievements with Google Play Games Services v2 (needs the owner's Play Games Application ID).
+8. Google Play Games Services: DROPPED for now (owner decision); keep the Save backup code instead.
 9. Firebase Crashlytics crash reports (needs the owner's google-services.json).
 
 Deliver: signed .aab (versionName 2.1.0), release notes en/ar in one paste block, updated store screenshots if the look changed, refreshed docs/play web build.
