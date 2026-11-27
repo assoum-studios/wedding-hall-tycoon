@@ -41,9 +41,9 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.92;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.3, 900);
-    this.hemi = new THREE.HemisphereLight('#bcd6f0', '#6e5f48', 0.55); this.scene.add(this.hemi);
+    this.hemi = new THREE.HemisphereLight('#ffe9f1', '#c9b6a8', 0.75); this.scene.add(this.hemi);
     this.ambient = new THREE.AmbientLight('#ffffff', 0.15); this.scene.add(this.ambient);
-    this.sun = new THREE.DirectionalLight('#ffeccc', 2.3); this.sun.position.set(40, 70, 35); this.sun.castShadow = true;
+    this.sun = new THREE.DirectionalLight('#fff0dc', 2.1); this.sun.position.set(40, 70, 35); this.sun.castShadow = true;
     const sc = this.sun.shadow.camera as THREE.OrthographicCamera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 200;
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun); this.scene.add(this.sun.target);
     // Gradient sky dome with stars at night.
@@ -100,10 +100,10 @@ export class Stage {
     const ang = 0.9 - t * 0.85; const dir = new THREE.Vector3(Math.cos(ang) * 0.6, Math.sin(ang) * 0.9 + 0.05, 0.45).normalize();
     this.skyU.sunDir.value.copy(dir); this.sun.position.copy(dir.clone().multiplyScalar(90)).add(this.sun.target.position);
     this.sun.intensity = t < 0.5 ? 2.3 - t * 2.0 : Math.max(0.2, 1.3 - (t - 0.5) * 2.2);
-    this.sun.color.set(t < 0.4 ? '#fff3dd' : t < 0.7 ? '#ffb070' : '#8aa0ff');
-    this.hemi.intensity = 0.55 - t * 0.3; this.hemi.color.set(t < 0.6 ? '#bcd6f0' : '#5a68b0');
+    this.sun.color.set(t < 0.4 ? '#fff0dc' : t < 0.7 ? '#ffb48a' : '#8aa0ff');
+    this.hemi.intensity = 0.78 - t * 0.42; this.hemi.color.set(t < 0.6 ? '#ffe9f1' : '#6a70b8');
     (this.scene.fog as THREE.Fog).color.copy(this.skyU.bottom.value);
-    this.renderer.toneMappingExposure = 0.92 - t * 0.12;
+    this.renderer.toneMappingExposure = 0.97 - t * 0.14;
     // Glow only after sunset (lights, chandeliers, fireworks). In daylight it bleached the whole picture.
     if (this.bloom) { this.bloom.strength = Math.max(0, (t - 0.45) * 0.9); this.bloom.enabled = this.bloom.strength > 0.01; }
   }

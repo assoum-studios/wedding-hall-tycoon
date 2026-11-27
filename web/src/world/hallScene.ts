@@ -212,7 +212,7 @@ export class HallView {
     const off = new THREE.Group(); off.position.copy(OFFICE_POS);
     // The office grows with the story: a second floor at chapter 4, a third with gold trim and a flag at chapter 8.
     const ch = this.g.s.chapter + (this.g.s.chapterDone ? 1 : 0); const floors = ch >= 8 ? 3 : ch >= 4 ? 2 : 1;
-    off.add(P.building(9, 5 * floors, 7, ch >= 8 ? '#fbf3e2' : '#f7efe0', false, ch >= 8 ? '#b8902f' : '#1f3c88'));
+    off.add(P.building(9, 5 * floors, 7, ch >= 8 ? '#fbf3e2' : '#f7efe0', false, ch >= 8 ? '#d9ad55' : '#e98aa6'));
     if (floors > 1) for (let f = 1; f < floors; f++) off.add(P.mesh(new THREE.BoxGeometry(9.3, 0.25, 7.3), ch >= 8 ? MAT.gold : MAT.stone, 0, 5 * f, 0));
     if (ch >= 8) { off.add(P.mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), MAT.chrome, 3.5, 5 * floors + 2.4, 0)); const flag = P.mesh(new THREE.PlaneGeometry(1.6, 1), new THREE.MeshStandardMaterial({ color: '#d81b7a', side: THREE.DoubleSide }), 4.3, 5 * floors + 3.8, 0); off.add(flag); }
     if (ch >= 6) for (const x of [-4.2, 4.2]) { const lamp = P.mesh(new THREE.SphereGeometry(0.25, 10, 8), MAT.bulb, x, 2.6, 3.7); off.add(lamp); }
@@ -277,7 +277,11 @@ export class HallView {
     const f = P.fountain(); f.scale.setScalar(1.6); f.position.set(16, 0, d / 2 + 10); plaza.add(f); this.fountainAt = new THREE.Vector3(16, 2.35, d / 2 + 10);
     // Lawns with low hedges and lamp posts so the block feels like palace gardens, not an empty lot.
     const lawn = (x: number, z: number, w: number, dd: number) => { const m = new THREE.Mesh(worldUV(new THREE.PlaneGeometry(w, dd), 4), MAT.grass); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.035, z); m.receiveShadow = true; plaza.add(m);
-      for (const s of [-1, 1]) { plaza.add(P.mesh(new THREE.BoxGeometry(w, 0.7, 0.7), MAT.leafDark, x, 0.35, z + s * (dd / 2 - 0.35))); plaza.add(P.mesh(new THREE.BoxGeometry(0.7, 0.7, dd), MAT.leafDark, x + s * (w / 2 - 0.35), 0.35, z)); } };
+      for (const s of [-1, 1]) { plaza.add(P.mesh(new THREE.BoxGeometry(w, 0.7, 0.7), MAT.leafDark, x, 0.35, z + s * (dd / 2 - 0.35))); plaza.add(P.mesh(new THREE.BoxGeometry(0.7, 0.7, dd), MAT.leafDark, x + s * (w / 2 - 0.35), 0.35, z)); }
+      // pink roses dotted along the hedges, white fence posts at the corners
+      const rose = new THREE.SphereGeometry(0.16, 8, 6);
+      for (const s of [-1, 1]) { for (let k = -w / 2 + 0.6; k < w / 2 - 0.4; k += 0.9) plaza.add(P.mesh(rose, k % 1.8 < 0.9 ? MAT.rosePink : MAT.fenceWhite, x + k, 0.74, z + s * (dd / 2 - 0.35))); for (let k = -dd / 2 + 0.6; k < dd / 2 - 0.4; k += 0.9) plaza.add(P.mesh(rose, MAT.rosePink, x + s * (w / 2 - 0.35), 0.74, z + k)); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { plaza.add(P.mesh(new THREE.BoxGeometry(0.28, 1.1, 0.28), MAT.fenceWhite, x + sx * (w / 2 - 0.1), 0.55, z + sz * (dd / 2 - 0.1))); plaza.add(P.mesh(new THREE.SphereGeometry(0.18, 10, 8), MAT.fenceWhite, x + sx * (w / 2 - 0.1), 1.2, z + sz * (dd / 2 - 0.1))); } };
     const hw = hallDims(h.size).w;
     lawn(-16, d / 2 + 14, 9, 10); lawn(hw / 2 + 24, d / 2 + 26, 14, 10); lawn(-(hw / 2 + 12), -8, 14, d + 6); lawn(hw / 2 + 12, -8, 14, d + 6);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const l = P.streetLight(); l.scale.setScalar(0.75); l.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2; l.position.set(s * 4.4, 0, d / 2 + 8 + i * 6); plaza.add(l); }
@@ -302,14 +306,14 @@ export class HallView {
     const S = STREET_Z; const rand = mulberry(atmo.length * 97 + 13);
     const ring = new THREE.Group();
     // neighbor buildings on the left, right and back of the block
-    const cols = atmo === 'downtown' ? ['#cfd6e2', '#b9c3d3', '#8fa0b8'] : atmo === 'desert' ? ['#f0d9a8', '#e8c890', '#f5e6c4'] : atmo === 'mountain' ? ['#8a5a3b', '#a0704a', '#6d4a33'] : atmo === 'castle' ? ['#a9a39a', '#8d877e', '#b8b0a2'] : ['#f1e4d0', '#e4d7f0', '#d9ecf2', '#f6dccf'];
+    const cols = atmo === 'downtown' ? ['#cfd6e2', '#b9c3d3', '#8fa0b8'] : atmo === 'desert' ? ['#f0d9a8', '#e8c890', '#f5e6c4'] : atmo === 'mountain' ? ['#8a5a3b', '#a0704a', '#6d4a33'] : atmo === 'castle' ? ['#a9a39a', '#8d877e', '#b8b0a2'] : ['#ffd6e0', '#d6ecff', '#fff1c9', '#dff5e3', '#ece0ff', '#ffe4cc'];
     for (let i = 0; i < 26; i++) {
       const side = i % 3; const t = Math.floor(i / 3);
       let x = 0, z = 0;
       if (side === 0) { x = -100 - rand() * 30; z = -70 + t * 16; } else if (side === 1) { x = 100 + rand() * 30; z = -70 + t * 16; } else { x = -90 + t * 22; z = -82 - rand() * 20; }
       if (z > S - 10 && Math.abs(x) < 110) continue;
       const hgt = atmo === 'downtown' ? 30 + rand() * 60 : 6 + rand() * 12;
-      const b = atmo === 'downtown' ? this.tower(10 + rand() * 6, hgt) : P.building(10 + rand() * 8, hgt, 10 + rand() * 6, cols[i % cols.length], rand() < 0.5, atmo === 'mountain' ? '#4a3020' : '#9a5a4a');
+      const b = atmo === 'downtown' ? this.tower(10 + rand() * 6, hgt) : P.building(10 + rand() * 8, hgt, 10 + rand() * 6, cols[i % cols.length], rand() < 0.5, atmo === 'mountain' ? '#7a5038' : ['#e98aa6', '#7fb3d9', '#f2c46d', '#9fcf8f'][i % 4]);
       b.position.set(x, 0, z); ring.add(b);
     }
     // trees sprinkled around
@@ -371,7 +375,7 @@ export class HallView {
   applyCosmetics(plan?: Plan | null) {
     const i = this.hallIdx; if (i < 0) return;
     const wall = cosmeticColor(this.g, i, 'wall'); MAT.wallTint.color.set(wall ?? HALLS.halls[i].palette.wall); MAT.wallpaper.color.set(wall ?? '#ffffff');
-    const chairs = cosmeticColor(this.g, i, 'chairs'); MAT.chair.color.set(chairs ?? '#e3d9c4');
+    const chairs = cosmeticColor(this.g, i, 'chairs'); MAT.chair.color.set(chairs ?? '#fff6ee');
     const carpet = cosmeticColor(this.g, i, 'carpet'); MAT.carpet.color.set(carpet ? carpet : '#ffffff');
     const tables = cosmeticColor(this.g, i, 'tables'); if (tables && !plan) MAT.themeCloth.color.set(tables);
     const chand = cosmeticColor(this.g, i, 'chandelier'); MAT.crystal.color.set(chand ?? '#f4fbff'); MAT.crystal.emissive.set(chand ?? '#fff4d8');

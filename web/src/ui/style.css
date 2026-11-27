@@ -1,13 +1,13 @@
-/* Wedding Hall Tycoon UI - glossy blue headers, rounded cream panels, gold highlights, green call-to-action. */
+/* Wedding Hall Tycoon UI - pastel rose headers (2.1 cute style), rounded cream panels, gold highlights, green call-to-action. */
 :root {
-  --blue: #1f4fb8; --blue2: #2f6fe0; --blue-dark: #12307a; --cream: #fff8ec; --cream2: #f6ead2; --gold: #e2b84f; --gold2: #f7d97a; --gold-dark: #a87b1c;
-  --green: #36b44a; --green2: #6ddc56; --green-dark: #1e7a2c; --red: #e0384f; --pink: #ff5d8f; --ink: #2b2140; --muted: #7b6f8f; --panel-shadow: 0 6px 0 rgba(18,48,122,.25), 0 14px 30px rgba(0,0,0,.25);
+  --blue: #d6578c; --blue2: #f27fad; --blue-dark: #9a2f5f; --cream: #fff8f4; --cream2: #fbe8ec; --gold: #e2b84f; --gold2: #f7d97a; --gold-dark: #a87b1c;
+  --green: #2fb889; --green2: #62dcae; --green-dark: #1a7f5c; --red: #e0384f; --pink: #ff5d8f; --ink: #2b2140; --muted: #7b6f8f; --panel-shadow: 0 6px 0 rgba(154,47,95,.25), 0 14px 30px rgba(0,0,0,.25);
   --font-display: 'Lilita One', 'Lalezar', system-ui, sans-serif; --font-body: 'Nunito', 'Cairo', system-ui, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 html[lang="ar"] { --font-display: 'Lalezar', 'Lilita One', system-ui, sans-serif; --font-body: 'Cairo', 'Nunito', system-ui, sans-serif; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #7ab8f0; font-family: var(--font-body); color: var(--ink); touch-action: none; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #fbd3e0; font-family: var(--font-body); color: var(--ink); touch-action: none; overscroll-behavior: none; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; font-size: 15px; }
 #ui > * { pointer-events: auto; }
@@ -79,7 +79,7 @@ svg.ic { width: 22px; height: 22px; fill: currentColor; flex: none; }
 .toggle.on { background: var(--green); } .toggle.on::after { inset-inline-start: 25px; }
 input[type=range] { width: 100%; accent-color: var(--blue); touch-action: none; height: 36px; }
 .price-slider { -webkit-appearance: none; appearance: none; background: transparent; margin: 8px 0; }
-.price-slider::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #5b8ff0, #1f4fb8); }
+.price-slider::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #f7a6c4, #d6578c); }
 .price-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid var(--gold); box-shadow: 0 3px 6px rgba(0,0,0,.3); }
 input[type=text] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid #e5d3ad; background: #fff; font-size: 16px; user-select: text; -webkit-user-select: text; }
 .empty { text-align: center; color: var(--muted); padding: 24px; }
@@ -87,7 +87,7 @@ input[type=text] { width: 100%; padding: 10px 12px; border-radius: 12px; border:
 /* ---------- HUD ---------- */
 .hud-top { position: fixed; top: calc(8px + var(--safe-top)); inset-inline: 8px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
 .hud-top > * { pointer-events: auto; }
-.stat { display: flex; align-items: center; gap: 6px; background: rgba(255,248,236,.95); border-radius: 16px; padding: 6px 12px 6px 6px; box-shadow: 0 3px 0 rgba(18,48,122,.25); border: 2px solid #fff; font-family: var(--font-display); font-size: 17px; color: var(--blue-dark); min-height: 40px; }
+.stat { display: flex; align-items: center; gap: 6px; background: rgba(255,248,236,.95); border-radius: 16px; padding: 6px 12px 6px 6px; box-shadow: 0 3px 0 rgba(154,47,95,.25); border: 2px solid #fff; font-family: var(--font-display); font-size: 17px; color: var(--blue-dark); min-height: 40px; }
 html[dir=rtl] .stat { padding: 6px 6px 6px 12px; }
 .stat .ico { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
 .stat .ico.money { background: linear-gradient(#7ee36a, #2e9d4f); } .stat .ico.rep { background: linear-gradient(var(--gold2), var(--gold)); } .stat .ico.day { background: linear-gradient(#ff8fb6, var(--pink)); } .stat .ico.fol { background: linear-gradient(#9fb5ff, #5b6bff); }
@@ -100,9 +100,9 @@ html[dir=rtl] .stat { padding: 6px 6px 6px 12px; }
 .dock-btn:active { transform: translateY(3px); }
 .main-action { margin-inline-start: auto; }
 .cam-btns { position: fixed; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
-.cam-btns .btn { width: 44px; height: 44px; padding: 0; border-radius: 14px; background: rgba(255,248,236,.92); color: var(--blue-dark); box-shadow: 0 3px 0 rgba(18,48,122,.25); text-shadow: none; }
+.cam-btns .btn { width: 44px; height: 44px; padding: 0; border-radius: 14px; background: rgba(255,248,236,.92); color: var(--blue-dark); box-shadow: 0 3px 0 rgba(154,47,95,.25); text-shadow: none; }
 .toast-wrap { position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 80; }
-.toast { background: rgba(255,248,236,.97); border-radius: 14px; padding: 8px 16px; font-weight: 800; box-shadow: 0 4px 0 rgba(18,48,122,.25); border: 2px solid #fff; animation: pop .2s; max-width: 90vw; text-align: center; }
+.toast { background: rgba(255,248,236,.97); border-radius: 14px; padding: 8px 16px; font-weight: 800; box-shadow: 0 4px 0 rgba(154,47,95,.25); border: 2px solid #fff; animation: pop .2s; max-width: 90vw; text-align: center; }
 .toast.good { border-color: var(--green); } .toast.bad { border-color: var(--red); }
 .float-money { position: fixed; font-family: var(--font-display); font-size: 22px; color: #2e9d4f; text-shadow: 0 2px 0 #fff, 0 0 6px #fff; pointer-events: none; animation: floatUp 1.4s forwards; z-index: 70; }
 .float-money.neg { color: var(--red); }
@@ -188,7 +188,7 @@ html[dir=rtl] .stat { padding: 6px 6px 6px 12px; }
 /* When a menu is open the guide moves to the top so it never covers buttons. */
 body:has(.backdrop) .guide { bottom: auto; top: calc(6px + var(--safe-top)); align-items: flex-start; transform: scale(.9); transform-origin: top left; }
 body:has(.backdrop) .guide .face { width: 54px; height: 54px; }
-.guide .face { width: 74px; height: 74px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(18,48,122,.3); flex: none; background: #f3e8d1; }
+.guide .face { width: 74px; height: 74px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(154,47,95,.3); flex: none; background: #f3e8d1; }
 .guide .face img { width: 100%; height: 100%; object-fit: cover; }
 .guide .say { background: #fff; border-radius: 18px; padding: 12px 14px; box-shadow: var(--panel-shadow); font-weight: 700; border: 3px solid var(--gold); }
 .guide .say .who { font-family: var(--font-display); color: var(--blue); font-size: 16px; }
@@ -313,7 +313,7 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 .special-card .sc-t { font-weight: 800; color: #3a1d3a; margin: 4px 0 8px; font-size: 15px; }
 .overlay-layer .special-card { pointer-events: auto !important; }
 /* ---- 2.1: problems and table requests in fixed panels (easy to tap) ---- */
-.problem-dock { position: absolute; top: calc(96px + var(--safe-top)); left: 50%; transform: translateX(-50%); width: min(420px, 94vw); display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 4; }
+.problem-dock { position: absolute; top: calc(124px + var(--safe-top)); left: 50%; transform: translateX(-50%); width: min(420px, 94vw); display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 4; }
 .problem-dock .problem { position: relative; transform: none; left: auto; top: auto; width: 100%; min-width: 0; pointer-events: auto !important; }
 .problem-dock .problem::after { display: none; }
 .need-dock { position: absolute; bottom: calc(18px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(460px, 96vw); pointer-events: none; z-index: 4; }

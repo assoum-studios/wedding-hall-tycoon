@@ -76,8 +76,8 @@ export function charMaterials() {
 export interface Dims { H: number; head: number; hipY: number; shoulderY: number; shoulderX: number; kneeY: number; elbowY: number; wristY: number; neckY: number; headY: number; waistR: number; chestR: number; armR: number; legR: number; }
 export function dimsFor(look: Look): Dims {
   const female = look.gender === 'f'; const body = look.body ?? 'adult';
-  let H = (female ? 1.66 : 1.78) * (look.height ?? 1); let headK = 1;
-  if (body === 'child') { H = 1.12; headK = 1.25; } if (body === 'elderly') H *= 0.95;
+  let H = (female ? 1.66 : 1.78) * (look.height ?? 1); let headK = 1.12; // a little bigger than real life: cuter
+  if (body === 'child') { H = 1.12; headK = 1.35; } if (body === 'elderly') H *= 0.95;
   const head = 0.158 * (H / 1.75) * headK;
   return { H, head, hipY: H * 0.52, shoulderY: H * 0.795, shoulderX: (female ? 0.175 : 0.215) * (H / 1.75), kneeY: H * 0.28, elbowY: H * 0.6, wristY: H * 0.43, neckY: H * 0.83, headY: H * 0.83 + head * 1.05,
     waistR: (female ? 0.118 : 0.15) * (H / 1.75), chestR: (female ? 0.145 : 0.185) * (H / 1.75), armR: (female ? 0.05 : 0.064) * (H / 1.75), legR: (female ? 0.066 : 0.084) * (H / 1.75) };

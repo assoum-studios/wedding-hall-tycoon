@@ -57,10 +57,10 @@
     "ar": "القصر الكبير"
    },
    "palette": {
-    "wall": "#e4cda6",
-    "trim": "#c9a24a",
-    "roof": "#d8c49f",
-    "ground": "#c8bda8"
+    "wall": "#f9dfe5",
+    "trim": "#ecc987",
+    "roof": "#f2b6c6",
+    "ground": "#f2e6d8"
    }
   },
   {
@@ -81,10 +81,10 @@
     "ar": "نُزُل القمة"
    },
    "palette": {
-    "wall": "#8a5a3b",
-    "trim": "#e8d3a8",
-    "roof": "#5c3a28",
-    "ground": "#e8eef2"
+    "wall": "#c9a184",
+    "trim": "#fff1dc",
+    "roof": "#8a5a48",
+    "ground": "#eef4f7"
    }
   },
   {
@@ -105,10 +105,10 @@
     "ar": "نادي الأفق"
    },
    "palette": {
-    "wall": "#d8dde6",
-    "trim": "#c9a24a",
-    "roof": "#3b4252",
-    "ground": "#6b7280"
+    "wall": "#e6ecf7",
+    "trim": "#ecc987",
+    "roof": "#8f9bc4",
+    "ground": "#d9dde8"
    }
   },
   {
@@ -129,10 +129,10 @@
     "ar": "منتجع السراب"
    },
    "palette": {
-    "wall": "#f0d9a8",
-    "trim": "#1e8a8a",
-    "roof": "#e2c27e",
-    "ground": "#e9c98d"
+    "wall": "#f8e6c2",
+    "trim": "#5fc4c4",
+    "roof": "#f0cf8f",
+    "ground": "#f3dcae"
    }
   },
   {
@@ -153,10 +153,10 @@
     "ar": "بيت الصفصاف"
    },
    "palette": {
-    "wall": "#f7f3ea",
-    "trim": "#7aa874",
-    "roof": "#4f7a5a",
-    "ground": "#9cc47f"
+    "wall": "#fbf7ef",
+    "trim": "#9fcf98",
+    "roof": "#7fb08b",
+    "ground": "#b9e09c"
    }
   },
   {
@@ -177,10 +177,10 @@
     "ar": "قصر البارون"
    },
    "palette": {
-    "wall": "#a9a39a",
-    "trim": "#7a2a3a",
-    "roof": "#5a5f6a",
-    "ground": "#8fae6e"
+    "wall": "#ddd4e6",
+    "trim": "#c06a86",
+    "roof": "#8f8aa8",
+    "ground": "#a9d08a"
    }
   }
  ],
