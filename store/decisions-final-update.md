@@ -28,4 +28,4 @@ Owner said YES to all launch features:
 Deliver: signed .aab (versionName 2.1.0), release notes en/ar in one paste block, updated store screenshots if the look changed, refreshed docs/play web build.
 
 Added by the owner:
-- French and Spanish languages (whole game: menus, story, couples, problems, requests, reviews, messages, tutorial, store, privacy policy, how-to-install page), with a 4-way language picker on the title screen and in Settings. Play Store listing texts (short + full description) and screenshots in French and Spanish too. Bi tuples [en, ar] in code/data must be extended to 4 languages.
+- POSTPONED by the owner (do NOT do in this update): French and Spanish languages (whole game: menus, story, couples, problems, requests, reviews, messages, tutorial, store, privacy policy, how-to-install page), with a 4-way language picker on the title screen and in Settings. Play Store listing texts (short + full description) and screenshots in French and Spanish too. Bi tuples [en, ar] in code/data must be extended to 4 languages.
