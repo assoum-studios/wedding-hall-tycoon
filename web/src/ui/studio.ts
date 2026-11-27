@@ -38,14 +38,17 @@ export function openStudio(app: App) {
   uiRoot().append(root);
 
   // ---- plan geometry: world cells -> screen, rotated to fit portrait phones ----
-  let M = new DOMMatrix(); let scale = 10;
+  let M = new DOMMatrix(); let B = new DOMMatrix(); let scale = 10; let baseScale = 10;
+  // Pinch to zoom / two-finger pan on the plan.
+  let vz = 1, vx = 0, vy = 0; const ptrs = new Map<number, { x: number; y: number }>(); let gesture: { d: number; cx: number; cy: number } | null = null;
+  const applyView = () => { const r = canvas.getBoundingClientRect(); const cx = r.width / 2, cy = r.height / 2; M = new DOMMatrix().translate(vx, vy).translate(cx, cy).scale(vz).translate(-cx, -cy).multiply(B); scale = baseScale * vz; };
   const layoutPlan = () => {
     const r = canvas.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     const { w: W, d: D } = hallDims(hall().size); const pad = 18; const rotate = r.height > r.width * 1.15 && W > D;
     const pw = rotate ? D : W, pd = rotate ? W : D; scale = Math.min((r.width - pad * 2) / pw, (r.height - pad * 2 - 30) / pd);
     const ox = (r.width - pw * scale) / 2, oy = (r.height - 30 - pd * scale) / 2;
-    M = rotate ? new DOMMatrix([0, -scale, scale, 0, ox, oy + W * scale]) : new DOMMatrix([scale, 0, 0, scale, ox, oy]);
-    draw();
+    B = rotate ? new DOMMatrix([0, -scale, scale, 0, ox, oy + W * scale]) : new DOMMatrix([scale, 0, 0, scale, ox, oy]); baseScale = scale;
+    applyView(); draw();
   };
   const toCell = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); const p = M.inverse().transformPoint(new DOMPoint(e.clientX - r.left, e.clientY - r.top)); return { x: p.x, z: p.y }; };
   const itemAtCell = (x: number, z: number) => hall().layout.find((it) => { const f = footprint(it); return x >= it.x && x < it.x + f.w && z >= it.z && z < it.z + f.d; }) ?? null;
@@ -113,6 +116,14 @@ export function openStudio(app: App) {
   }
 
   // ---- input ----
+  const two = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
+  canvas.addEventListener('pointerdown', (e) => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size >= 2) { gesture = two(); drag = null; hover = null; e.stopImmediatePropagation(); } }, true);
+  canvas.addEventListener('pointermove', (e) => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture && ptrs.size >= 2) { const g2 = two(); vz = Math.max(1, Math.min(3.5, vz * (g2.d / Math.max(1, gesture.d)))); vx += g2.cx - gesture.cx; vy += g2.cy - gesture.cy; if (vz === 1) { vx = 0; vy = 0; } gesture = g2; applyView(); draw(); e.stopImmediatePropagation(); }
+  }, true);
+  const endPtr = (e: PointerEvent) => { ptrs.delete(e.pointerId); if (gesture) { if (ptrs.size === 0) gesture = null; e.stopImmediatePropagation(); } };
+  canvas.addEventListener('pointerup', endPtr, true); canvas.addEventListener('pointercancel', endPtr, true);
   canvas.addEventListener('pointermove', (e) => {
     const c = toCell(e); hover = c;
     if (drag) { const cur = hall().layout.find((i) => i.uid === drag!.uid); if (cur) { const nx = Math.round(c.x - drag.dx), nz = Math.round(c.z - drag.dz); if (nx !== cur.x || nz !== cur.z) drag.moved = true; drag.x = nx; drag.z = nz; } }

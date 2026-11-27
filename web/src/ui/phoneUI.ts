@@ -8,6 +8,7 @@ import { owed } from '../business/loans';
 import { h, div, btn, ic, uiRoot, toast, stars } from './dom';
 import { sfx, haptic } from '../audio/audio';
 import { openOffice } from './office';
+import { sharePhoto } from '../business/extras';
 
 export function openPhone(app: App, appId: string | null = null) {
   const g = app.g; let cur = appId;
@@ -57,7 +58,8 @@ export function openPhone(app: App, appId: string | null = null) {
         r.photo ? h('img', { src: r.photo, style: { width: '100%', borderRadius: '10px', display: 'block', marginBottom: '6px' } }) : h('div', { style: { height: '54px', borderRadius: '10px', marginBottom: '6px', background: 'linear-gradient(90deg,' + (CFG.themes[r.theme]?.colors ?? ['#eee', '#ddd']).slice(0, 2).join(',') + ')' } }),
         h('div', { class: 'row' }, h('b', { class: 'grow' }, (hl ? '🏆 ' : '') + L(r.names[0]) + ' & ' + L(r.names[1])), stars(r.stars)),
         h('div', { class: 'sub' }, [L(CFG.themes[r.theme] ?? ['', '']), t('upnext.guests', { n: r.guests }), r.happiness + '%', money(r.profit)].join(' · ')),
-        h('div', { class: 'quote', style: { margin: '4px 0 0', fontSize: '13px' } }, '“' + L(r.review) + '”'));
+        h('div', { class: 'quote', style: { margin: '4px 0 0', fontSize: '13px' } }, '“' + L(r.review) + '”'),
+        btn('📤 ' + t('share.button'), () => sharePhoto(r.photo, t('share.text', { n: L(r.names[0]) + ' & ' + L(r.names[1]), h: r.happiness })), 'small ghost', { style: { marginTop: '6px' } }));
       scr.append(head(t('phone.portfolio')), div('appbody', h('div', { class: 'card', style: { textAlign: 'center' } }, h('div', { class: 'big-score', style: { fontSize: '34px' } }, String(g.s.history.length)), h('div', { class: 'sub' }, t('portfolio.count'))),
         best ? card(best, true) : null, ...(hist.length ? hist.slice(0, 40).map((r) => card(r)) : [h('div', { class: 'empty' }, t('portfolio.empty'))])));
       return;

@@ -84,7 +84,7 @@ export interface Stats { [k: string]: number; }
 export interface PendingNews { id: string; sabotage?: boolean; }
 export interface Settings {
   quality: 'smooth' | 'high' | 'ultra'; shadows: boolean; glow: boolean; particles: boolean; cameraSpeed: number; invertRotation: boolean;
-  autoCamera: boolean; weddingLength: 'short' | 'normal' | 'long'; music: number; sound: number; bubbles: boolean; floatingMoney: boolean; haptics: boolean;
+  autoCamera: boolean; reminders?: boolean; textSize?: number; weddingLength: 'short' | 'normal' | 'long'; music: number; sound: number; bubbles: boolean; floatingMoney: boolean; haptics: boolean;
 }
 export interface GameState {
   version: number; slot: number; created: number; savedAt: number; seed: number;

@@ -339,3 +339,8 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 .store-card .title { font-size: clamp(14px, 4.6vw, 19px); overflow-wrap: anywhere; line-height: 1.15; }
 .store-card .sub { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .store-card .store-icon { font-size: 26px; width: 34px; } .store-card .btn { min-width: 84px; } }
+/* ---- 2.1: text size option (menus and panels scale; things pinned to the 3D world do not) ---- */
+.modal, .phone, .studio-side, .studio-head, .special-card, .problem-dock, .need-dock, .hud-top, .dock, .up-next, .toast-wrap, .guide { zoom: var(--ui-zoom, 1); }
+/* ---- 2.1: keep night cards clear of Nadia's tutorial box ---- */
+.special-card { bottom: auto; top: 48%; transform: translate(-50%, -50%); }
+body:has(.guide) .need-dock { bottom: calc(250px + var(--safe-bottom)); }

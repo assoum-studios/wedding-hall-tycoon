@@ -26,6 +26,7 @@ import { Tutorial } from './tutorial';
 import { showHowTo } from './howto';
 import { initMonetize, bindGame, setPremiumDecorList, isNative, showRewarded, maybeInterstitial } from '../business/monetize';
 import { maybeStarterOffer, openStore } from './storeUI';
+import { maybeAskReview, sharePhoto, scheduleReminder, cancelReminder, offlineEarnings, hasNative, notificationsAllowed, askNotifications } from '../business/extras';
 import { planning } from './bookings';
 import { BIZ } from '../core/data';
 import { openBuild } from './buildUI';
@@ -45,7 +46,7 @@ export class App {
     this.world.stage.updaters.add((dt) => this.tick(dt));
     this.world.onPick = (p, x, y) => this.onPick(p, x, y);
     onLang(() => { if (this.inGame && this.world.mode === 'day') { this.world.view.buildPlots(this.g.hall); } this.refresh(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.persist(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.persist(); if (this.inGame) scheduleReminder(this.g, (k, p) => t(k, p)); } else cancelReminder(); });
     window.addEventListener('pointerdown', () => initAudio(), { once: false });
     initMonetize((text, kind) => toast(text, kind), (k, p) => t(k, p)); setPremiumDecorList(() => BIZ.shop.filter((x: any) => x.premium).map((x: any) => x.id));
     this.world.stage.start();
@@ -54,6 +55,7 @@ export class App {
 
   // ---------------- Game lifecycle ----------------
   startNew(slot: number, s: GameState, fresh: boolean) {
+    const away = fresh ? null : offlineEarnings(new Game(s));
     this.g = new Game(s); this.world.g = this.g; this.world.view.g = this.g;
     if (fresh) startGame(this.g);
     bindGame(this.g);
@@ -65,6 +67,24 @@ export class App {
     const login = checkLogin(this.g); if (login) setTimeout(() => toast(t('gift.streak', { n: login.streak, m: money(login.reward) }), 'good'), 1200);
     this.refresh(); this.persist(); playMusic('day');
     if (this.g.s.pendingNews && this.g.s.tutorial.done) setTimeout(() => showNews(this), 600);
+    if (away) setTimeout(() => this.welcomeBack(away.amount, away.hours), 900);
+    cancelReminder();
+  }
+  /** Once, after the second wedding: would the player like one daily reminder? (Android asks for permission.) */
+  askReminders() {
+    if (!hasNative() || notificationsAllowed() && this.g.s.settings.reminders !== undefined) return;
+    try { if (localStorage.getItem('whot_remind_asked')) return; localStorage.setItem('whot_remind_asked', '1'); } catch {}
+    const m = modal('🔔 ' + t('remind.askTitle'), [h('div', { class: 'sub', style: { marginBottom: '12px' } }, t('remind.askText')),
+      h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } }, btn(t('remind.no'), () => { this.g.s.settings.reminders = false; m.close(); }, 'ghost'), btn(t('remind.yes'), () => { this.g.s.settings.reminders = true; askNotifications(); m.close(); }, 'green'))], { cls: 'narrow' });
+  }
+  /** "Welcome back": what the side businesses earned while the game was closed. */
+  welcomeBack(amount: number, hours: number) {
+    const g = this.g; let doubled = false;
+    const take = () => { g.addMoney(amount, true); sfx('coin'); coinBurst(14); this.persist(); };
+    const m = modal('👋 ' + t('away.title'), [h('div', { class: 'big-score' }, '+' + money(amount)), h('div', { class: 'sub', style: { textAlign: 'center', margin: '6px 0 12px' } }, t('away.text', { h: Math.max(1, Math.round(hours)) })),
+      h('div', { class: 'row', style: { justifyContent: 'center', gap: '8px' } },
+        isNative() ? btn('📺 ' + t('away.double'), async () => { if (await showRewarded('away')) { doubled = true; g.addMoney(amount, true); m.close(); } }, 'gold') : null,
+        btn(t('away.collect'), () => m.close(), 'green big', { id: 'away-ok' }))], { cls: 'narrow', onClose: () => { take(); void doubled; } });
   }
   /** Used by automated tests: start a fresh game without going through the menus. */
   quickStart(diff: 'relaxed' | 'normal' | 'hard' | 'legend' = 'normal', skipTutorial = true) {
@@ -94,7 +114,7 @@ export class App {
     g.on('switchHall', () => { this.world.loadHall(); this.world.setupDay(); this.world.viewHall(true); this.refresh(); });
   }
   applySettings() {
-    const s = this.g.s.settings; setVolumes(s.music, s.sound, s.haptics); this.world.stage.setQuality(s.quality, s); this.world.rig.speed = s.cameraSpeed; this.world.rig.invert = s.invertRotation;
+    const s = this.g.s.settings; document.documentElement.style.setProperty('--ui-zoom', String(s.textSize ?? 1)); setVolumes(s.music, s.sound, s.haptics); this.world.stage.setQuality(s.quality, s); this.world.rig.speed = s.cameraSpeed; this.world.rig.invert = s.invertRotation;
     try { localStorage.setItem('whot_quality', s.quality); } catch {}
   }
   persist() { if (this.inGame && !this.night) { this.g.sync(); save(this.g.s); } }
@@ -287,7 +307,7 @@ export class App {
   showReport(rec: WeddingRecord) {
     const g = this.g;
     if (rec.profit > 0) setTimeout(() => coinBurst(16), 600);
-    const close = () => { this.nightUI?.remove(); this.nightUI = null; this.night = null; this.world.endNight(); this.world.viewHall(); playMusic('day'); this.refresh(); this.persist(); this.tutorial?.event('report'); if (chapterReady(g)) setTimeout(() => openGoals(this, 'chapter'), 300); else if (g.s.history.length === 1) setTimeout(() => maybeStarterOffer(this), 900); else maybeInterstitial(g.s.day); };
+    const close = () => { this.nightUI?.remove(); this.nightUI = null; this.night = null; this.world.endNight(); this.world.viewHall(); playMusic('day'); this.refresh(); this.persist(); this.tutorial?.event('report'); if (chapterReady(g)) setTimeout(() => openGoals(this, 'chapter'), 300); else if (g.s.history.length === 1) setTimeout(() => maybeStarterOffer(this), 900); else if (g.s.history.length === 2) setTimeout(() => this.askReminders(), 900); else maybeInterstitial(g.s.day); maybeAskReview(g, rec.happiness); };
     const line = (k: string, v: string, cls = '') => h('div', { class: 'list-line' }, h('span', {}, k), h('b', { class: cls }, v));
     const label = (k: string) => t('plan.' + k);
     const m = modal(t('report.title'), [
@@ -301,6 +321,7 @@ export class App {
         line(t('report.rep'), (rec.repChange >= 0 ? '+' : '') + rec.repChange.toFixed(1))),
       h('div', { class: 'card' }, h('div', { class: 'title' }, t('report.loved')), h('div', { class: 'sub' }, rec.loved.map(label).join(', ') || '—'), h('div', { class: 'title', style: { marginTop: '6px' } }, t('report.wanted')), h('div', { class: 'sub' }, rec.wanted.map(label).join(', ') || '—')),
       rec.skipped ? h('div', { class: 'card hl' }, t('report.skipped')) : null,
+      btn('📤 ' + t('share.button'), () => sharePhoto(rec.photo, t('share.text', { n: L(rec.names[0]) + ' & ' + L(rec.names[1]), h: rec.happiness })), 'ghost', { style: { width: '100%', marginBottom: '8px' } }),
       isNative() && rec.profit > 0 ? (() => { const b = btn('📺 ' + t('ads.double', { m: money(rec.profit) }), async () => { (b as HTMLButtonElement).disabled = true; if (await showRewarded('double')) { g.addMoney(rec.profit, true); sfx('coin'); coinBurst(20); toast(t('ads.doubled', { m: money(rec.profit) }), 'good'); b.remove(); this.persist(); } else (b as HTMLButtonElement).disabled = false; }, 'gold', { style: { width: '100%', marginBottom: '8px' } }); return b; })() : null,
       h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, btn(t('ui.continue'), () => m.close(), 'green big', { id: 'btn-report-ok' })),
     ], { onClose: close });

@@ -16,6 +16,7 @@ import { h, div, btn, ic, modal, tabs, toast, bar, toggle, confirmBox, stars } f
 import { sfx } from '../audio/audio';
 import { onStoreChange, isNative, decorOwned, showRewarded, restore as restorePurchases, privacyOptionsRequired, showPrivacyOptions } from '../business/monetize';
 import { exportCode, importCode } from '../core/save';
+import { hasNative, askNotifications, cancelReminder } from '../business/extras';
 import { premiumView, openStore } from './storeUI';
 import { showHowTo } from './howto';
 import { OUTFITS_W, CARS, unlockedAt, wardrobe, ownerLook } from '../progress/wardrobe';
@@ -224,6 +225,8 @@ function settingsView(app: App, closeOffice: () => void) {
     row(t('settings.cameraSpeed'), slider(st.cameraSpeed, 0.5, 2, 0.1, (n) => { st.cameraSpeed = n; apply(); })), row(t('settings.invert'), toggle(st.invertRotation, (v) => { st.invertRotation = v; apply(); })), row(t('settings.autoCamera'), toggle(st.autoCamera, (v) => { st.autoCamera = v; apply(); })),
     row(t('settings.length'), seg(['short', 'normal', 'long'] as const, st.weddingLength, (o) => t('length.' + o), (o) => { st.weddingLength = o; apply(); })),
     row(t('settings.music'), slider(st.music, 0, 1, 0.05, (n) => { st.music = n; apply(); })), row(t('settings.sound'), slider(st.sound, 0, 1, 0.05, (n) => { st.sound = n; apply(); })), row(t('settings.haptics'), toggle(st.haptics, (v) => { st.haptics = v; apply(); })),
+    row(t('settings.textSize'), seg(['1', '1.15', '1.3'] as const, String(st.textSize ?? 1) as any, (o) => t('textSize.' + o.replace('.', '_')), (o) => { st.textSize = Number(o); apply(); })),
+    hasNative() ? row(t('settings.reminders'), toggle(st.reminders !== false, (v) => { st.reminders = v; if (v) askNotifications(); else cancelReminder(); apply(); })) : null,
     row(t('settings.bubbles'), toggle(st.bubbles, (v) => { st.bubbles = v; apply(); })), row(t('settings.floating'), toggle(st.floatingMoney, (v) => { st.floatingMoney = v; apply(); })),
     row(t('settings.language'), seg(['en', 'ar'] as const, getLang(), (o) => (o === 'en' ? 'English' : 'العربية'), (o) => { setLang(o); closeOffice(); })),
     CHEATS_ENABLED ? row(t('settings.cheat'), h('div', { class: 'row', style: { width: '260px' } }, cheatIn, btn(t('settings.apply'), () => { const ok = runCheat(g, cheatIn.value); toast(ok ? t('settings.cheatOk') : t('settings.cheatBad'), ok ? 'good' : 'bad'); if (ok) { app.world.loadHall(); app.world.setupDay(); app.refresh(); } }, 'small'))) : null,
