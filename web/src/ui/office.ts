@@ -234,7 +234,7 @@ function settingsView(app: App, closeOffice: () => void) {
       btn('📥 ' + t('save.import'), () => importDialog(app, closeOffice), 'small ghost')),
     isNative() ? h('div', { class: 'row wrap', style: { marginTop: '10px' } }, btn(t('store.restore'), () => restorePurchases(), 'small ghost'), privacyOptionsRequired() ? btn(t('settings.privacy'), () => showPrivacyOptions(), 'small ghost') : null) : null,
     h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } }, btn(t('howto.title'), () => showHowTo(), 'ghost'), btn(t('settings.backToTitle'), () => { closeOffice(); app.backToTitle(); }, 'red'))),
-    h('div', { class: 'sub', style: { textAlign: 'center' } }, t('settings.version', { v: '2.0.0' }))];
+    h('div', { class: 'sub', style: { textAlign: 'center' } }, t('settings.version', { v: '2.1.0' }))];
 }
 export { num, staffIn, PLOT_BY_ID, loanDef, shopItem, stars, ic, _u };
 
