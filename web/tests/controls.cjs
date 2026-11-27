@@ -30,6 +30,18 @@ const { chromium } = require('playwright');
   if (process.env.DEBUG) console.log(JSON.stringify(res));
   check(res.d > 0.2, `two-finger twist follows the fingers (world turned ${res.d.toFixed(2)} rad clockwise)`);
 
+  // --- Pinch: spreading two fingers must bring the camera closer, pinching must move it away (right after a new game).
+  const pinch = (spread) => page.evaluate((spread) => {
+    const app = window.__app; const rig = app.world.rig; const before = rig.goal.dist; const el = app.world.stage.canvas; const c = { x: 450, y: 300 };
+    const fire = (type, id, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 1 }));
+    let r = spread ? 60 : 160; fire('pointerdown', 1, c.x - r, c.y); fire('pointerdown', 2, c.x + r, c.y);
+    for (let i = 1; i <= 10; i++) { r = spread ? 60 + i * 10 : 160 - i * 10; fire('pointermove', 1, c.x - r, c.y); fire('pointermove', 2, c.x + r, c.y); }
+    fire('pointerup', 1, c.x - r, c.y); fire('pointerup', 2, c.x + r, c.y); return { before, after: rig.goal.dist };
+  }, spread);
+  await page.evaluate(() => { const w = window.__app.world; w.viewHall(true); });
+  const sp = await pinch(true); check(sp.after < sp.before, `spreading fingers zooms in (${sp.before.toFixed(1)} -> ${sp.after.toFixed(1)})`);
+  const pi = await pinch(false); check(pi.after > pi.before, `pinching fingers zooms out (${pi.before.toFixed(1)} -> ${pi.after.toFixed(1)})`);
+
   if (process.env.ONLY_TWIST) { check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : '')); await b.close(); process.exit(fails ? 1 : 0); }
   // --- A menu opened by a tap must not close from that same tap.
   await page.click('#btn-bookings', { force: true }); await page.waitForTimeout(50);

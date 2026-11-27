@@ -199,7 +199,8 @@ export class App {
     refs.progress.style.width = (sim.t / sim.duration) * 100 + '%';
     for (const s of refs.steps.children) s.classList.toggle('on', s.getAttribute('data-p') === sim.phase);
     refs.happy.textContent = Math.round(this.world.night?.mood() ?? 70) + '%'; refs.money.textContent = money(this.g.s.money);
-    // Problem bubbles follow their spot in the hall.
+    // Problems sit in a fixed panel on screen (they don't drift with the camera, so they are easy to tap).
+    if (!this.dock || !this.dock.isConnected) { this.dock = h('div', { class: 'problem-dock' }); this.overlay.append(this.dock); this.needDock = h('div', { class: 'need-dock' }); this.overlay.append(this.needDock); }
     for (const p of sim.problems) {
       let el = n.bubbles.get(p.uid);
       if (p.state === 'active') {
@@ -211,9 +212,8 @@ export class App {
           const ign = btn('✕', () => { if (sim.ignore(p.uid)) { sfx('tap'); toast(t('night.ignored', { p: L(def) }), 'info'); } }, 'small ghost', { 'aria-label': t('night.ignore') });
           if (!sim.canDelegate(p.uid)) (send as HTMLButtonElement).disabled = true;
           el = h('div', { class: 'problem' }, h('div', { class: 'pt' }, L(def)), h('div', { class: 'ring' }, h('i')), h('div', { class: 'pbtns' }, pay, p.cost > 0 ? go : null, send, ign));
-          this.overlay.append(el); n.bubbles.set(p.uid, el); sfx('alert');
+          this.dock!.append(el); n.bubbles.set(p.uid, el); sfx('alert');
         }
-        const wp = this.world.night?.problemWorldPos(p.uid); if (wp) { const sp = this.world.screenPos(wp.clone().setY(2.6)); const half = Math.min(110, el.offsetWidth / 2 + 6); el.style.left = Math.max(half, Math.min(innerWidth - half, sp.x)) + 'px'; el.style.top = Math.max(110, sp.y) + 'px'; el.style.display = sp.visible ? '' : 'none'; }
         (el.querySelector('.ring i') as HTMLElement).style.width = (p.timeLeft / p.total) * 100 + '%';
         el.classList.toggle('mgr', (!!p.manager && p.manager.eta > 0) || (!!p.staff && p.staff.eta > 0));
       } else if (el) { el.remove(); n.bubbles.delete(p.uid); }
@@ -231,7 +231,18 @@ export class App {
     }
     const phase = night.sim.phase; const show = phase === 'dinner' || phase === 'dancing';
     this.faceT += 1;
-    const sim = night.sim; const needByTable = new Map<number, any>(); for (const nd of sim.needs) needByTable.set(nd.table % Math.max(1, this.tableFaces.length), nd);
+    const sim = night.sim;
+    // Table requests as fixed chips (tap to serve).
+    if (this.needDock) {
+      const live = new Set(sim.needs.map((x) => x.uid));
+      for (const [uid, el] of this.needChips) if (!live.has(uid)) { el.remove(); this.needChips.delete(uid); }
+      for (const nd of sim.needs) if (!this.needChips.has(nd.uid)) {
+        const ico = nd.kind === 'food' ? '🍽️' : nd.kind === 'drink' ? '🥤' : '🎵';
+        const el = h('button', { class: 'need-chip', onClick: () => { if (sim.serve(nd.uid)) { sfx('coin'); haptic(12); el.remove(); this.needChips.delete(nd.uid); } } }, ico, h('span', {}, t('night.table', { n: (nd.table % 40) + 1 })));
+        this.needDock.append(el); this.needChips.set(nd.uid, el);
+      }
+    }
+    const needByTable = new Map<number, any>(); for (const nd of sim.needs) needByTable.set(nd.table % Math.max(1, this.tableFaces.length), nd);
     this.tableFaces.forEach((f, i) => { const nd = needByTable.get(i); f.el.classList.toggle('need', !!nd); if (nd) { f.el.textContent = nd.kind === 'food' ? '🍽️' : nd.kind === 'drink' ? '🥤' : '🎵'; (f.el as any).needUid = nd.uid; } else if ((f.el as any).needUid) { (f.el as any).needUid = 0; f.el.textContent = '🙂'; } });
     for (const f of this.tableFaces) {
       if (!show) { f.el.style.display = 'none'; continue; }
@@ -239,22 +250,17 @@ export class App {
       if (this.faceT % 20 === 0 && !f.el.classList.contains('need')) { const m = night.mood() + f.bias + (night.sim.problems.some((p) => p.state === 'active') ? -6 : 0); f.el.textContent = m > 85 ? '😍' : m > 70 ? '😀' : m > 55 ? '🙂' : m > 40 ? '😐' : m > 25 ? '😟' : '😠'; }
     }
   }
-  private clearTableFaces() { for (const f of this.tableFaces) f.el.remove(); this.tableFaces = []; }
+  private dock: HTMLElement | null = null; private needDock: HTMLElement | null = null; private needChips = new Map<number, HTMLElement>();
+  private clearTableFaces() { for (const f of this.tableFaces) f.el.remove(); this.tableFaces = []; this.dock?.remove(); this.needDock?.remove(); this.dock = null; this.needDock = null; this.needChips.clear(); }
   private nightEvent(ev: { kind: string; data?: any }) {
     const n = this.night!; const sim = n.sim;
     switch (ev.kind) {
       case 'phase': if (ev.data === 'dancing') { playMusic('party'); sfx('cheer'); } if (ev.data === 'farewell') { playMusic('day'); setTimeout(() => sfx('firework'), 2600); setTimeout(() => sfx('firework'), 3200); } if (ev.data === 'entrance') sfx('cheer'); break;
       case 'moment': {
-        // Timing mini-game: tap when the shrinking ring meets the golden circle.
-        n.moment?.remove(); const m = ev.data; const t0 = performance.now(); const win = m.window * 1000 / n.speed;
-        const ring = h('div', { class: 'timing-ring' });
-        n.moment = h('div', { class: 'moment' }, h('button', { class: 'ringbtn', onClick: () => {
-          const k = (performance.now() - t0) / win; const scale = 1.8 - 1.4 * Math.min(1, k); const q = Math.max(0, 1 - Math.abs(scale - 1) / 0.5);
-          const word = q > 0.8 ? t('moment.perfect') : q > 0.4 ? t('moment.good') : t('moment.ok');
-          if (sim.tapMoment(m.id, q)) { sfx('moment'); haptic(q > 0.8 ? 40 : 15); if (q > 0.4) { confetti(); this.world.night?.momentFx(); } toast(word + ' ' + t('moment.' + m.id), q > 0.4 ? 'good' : 'info'); }
-          n.moment?.remove(); n.moment = null; } }, ring, t('moment.' + m.id), h('span', { style: { fontSize: '13px' } }, t('moment.tapRing'))));
-        const anim = () => { if (!n.moment || !ring.isConnected) return; const k = Math.min(1, (performance.now() - t0) / win); ring.style.transform = `translate(-50%,-50%) scale(${1.8 - 1.4 * k})`; requestAnimationFrame(anim); }; anim();
-        uiRoot().append(n.moment); sfx('alert'); break;
+        // Big moments (speeches, cake, first dance, bouquet, sparklers) play on their own with a cinematic close-up.
+        const m = ev.data; const mood = this.world.night?.mood() ?? 70; const q = Math.max(0.45, Math.min(1, mood / 100 + 0.1));
+        setTimeout(() => { if (this.night === n && sim.tapMoment(m.id, q)) { sfx('moment'); haptic(15); confetti(); this.world.night?.momentFx(); toast('✨ ' + t('moment.' + m.id), 'good'); } }, 1200);
+        break;
       }
       case 'momentMiss': n.moment?.remove(); n.moment = null; break;
       case 'special': {

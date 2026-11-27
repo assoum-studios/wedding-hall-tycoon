@@ -312,3 +312,30 @@ body.cinema::before, body.cinema::after { height: 9vh; }
 .special-card .sc-k { font-size: 12px; font-weight: 900; color: #c2185b; letter-spacing: .4px; text-transform: uppercase; }
 .special-card .sc-t { font-weight: 800; color: #3a1d3a; margin: 4px 0 8px; font-size: 15px; }
 .overlay-layer .special-card { pointer-events: auto !important; }
+/* ---- 2.1: problems and table requests in fixed panels (easy to tap) ---- */
+.problem-dock { position: absolute; top: calc(96px + var(--safe-top)); left: 50%; transform: translateX(-50%); width: min(420px, 94vw); display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 4; }
+.problem-dock .problem { position: relative; transform: none; left: auto; top: auto; width: 100%; min-width: 0; pointer-events: auto !important; }
+.problem-dock .problem::after { display: none; }
+.need-dock { position: absolute; bottom: calc(18px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(460px, 96vw); pointer-events: none; z-index: 4; }
+.need-chip { pointer-events: auto !important; display: flex; align-items: center; gap: 6px; background: #fff; border: 3px solid #f2b8cc; border-radius: 18px; padding: 6px 12px; font: 800 15px var(--font, inherit); color: #3a1d3a; box-shadow: 0 4px 0 #d98aa6; animation: pop .2s; }
+.need-chip:active { transform: translateY(3px) scale(.95); }
+.overlay-layer .table-face { pointer-events: none !important; }
+/* ---- 2.1: top bar fits every phone (store, view and phone buttons stack on the right) ---- */
+.hud-top .hud-right { flex-shrink: 0; }
+.hud-top .stat { min-width: 0; }
+@media (max-width: 560px) {
+  .hud-top { gap: 5px; }
+  .hud-top .hud-right { flex-direction: column; gap: 6px; }
+  .hud-top .icon-btn { width: 40px; height: 40px; min-height: 40px; border-radius: 12px; font-size: 18px; }
+  .hud-top .stat { font-size: 13.5px; padding: 4px 8px 4px 4px; }
+  .hud-top .rep-stat .stars { font-size: 11px; letter-spacing: -1px; }
+  .up-next { max-width: calc(100vw - 72px); }
+}
+@media (max-width: 380px) { .hud-top .date-stat .ico { display: none; } .hud-top .stat { font-size: 12.5px; } }
+/* ---- 2.1: store cards never overflow (long amounts like $1,000,000) ---- */
+.store-card { min-width: 0; overflow: hidden; }
+.store-card .row { min-width: 0; }
+.store-card .grow { min-width: 0; }
+.store-card .title { font-size: clamp(14px, 4.6vw, 19px); overflow-wrap: anywhere; line-height: 1.15; }
+.store-card .sub { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .store-card .store-icon { font-size: 26px; width: 34px; } .store-card .btn { min-width: 84px; } }

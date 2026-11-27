@@ -11,6 +11,8 @@ export function initAudio() {
     musicGain = ctx.createGain(); musicGain.gain.value = musicVol * 0.35; musicGain.connect(master);
     sfxGain = ctx.createGain(); sfxGain.gain.value = sfxVol * 0.6; sfxGain.connect(master);
   } catch { ctx = null; }
+  // Music asked for before the first tap starts now that sound is allowed.
+  if (ctx && track !== 'none' && !timer) { const k = track; startTrack(k, nextTrack(k)); }
 }
 export function setVolumes(music: number, sound: number, haptics = true) { musicVol = music; sfxVol = sound; hapticsOn = haptics; if (musicGain) musicGain.gain.value = music * 0.35; if (sfxGain) sfxGain.gain.value = sound * 0.6; }
 export function haptic(ms = 10) { if (hapticsOn && navigator.vibrate) try { navigator.vibrate(ms); } catch {} }
@@ -45,25 +47,54 @@ export function sfx(kind: 'tap' | 'coin' | 'cheer' | 'firework' | 'alert' | 'rin
   }
 }
 
-// ---- Music: a calm day theme and party music for the dancing ----
-const DAY = { bpm: 84, chords: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], mel: [76, 74, 72, 74, 76, 79, 76, 74, 72, 71, 72, 74, 69, 71, 72, 0] };
-const PARTY = { bpm: 118, chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], mel: [69, 0, 72, 69, 76, 0, 74, 72, 69, 0, 67, 69, 72, 0, 71, 0] };
-// Extra tracks so the music doesn't repeat: a gentle waltz-like day theme and a disco party groove.
-const DAY2 = { bpm: 76, chords: [[62, 66, 69, 73], [59, 62, 66, 69], [64, 67, 71, 74], [57, 61, 64, 67]], mel: [78, 0, 76, 74, 73, 0, 74, 76, 71, 0, 69, 71, 73, 74, 76, 0] };
-const DAY3 = { bpm: 92, chords: [[65, 69, 72, 76], [62, 65, 69, 72], [58, 62, 65, 69], [60, 64, 67, 70]], mel: [77, 76, 74, 72, 74, 0, 72, 69, 70, 72, 74, 0, 72, 70, 69, 0] };
-const PARTY2 = { bpm: 124, chords: [[60, 63, 67], [58, 62, 65], [56, 60, 63], [55, 58, 62]], mel: [72, 72, 0, 75, 0, 74, 72, 0, 70, 0, 72, 74, 75, 0, 74, 0] };
-const DAYS = [DAY, DAY2, DAY3]; const PARTIES = [PARTY, PARTY2];
+// ---- Music: a shuffled playlist of many generated tracks (calm day music, party music for the dancing) ----
+// Every track has its own key, tempo, chord progression, two melody sections (A and B), instruments and rhythm,
+// and after a few loops the next track in the shuffled playlist starts, so the music never feels repetitive.
+interface Track { bpm: number; chords: number[][]; melA: number[]; melB: number[]; lead: OscillatorType; pad: OscillatorType; arp: boolean; swing: number; }
+const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10];
+const PROGS_MAJ = [[0, 4, 5, 3], [0, 5, 3, 4], [0, 3, 4, 4], [5, 3, 0, 4], [0, 2, 3, 4], [0, 4, 3, 4], [3, 4, 0, 5], [0, 5, 1, 4]];
+const PROGS_MIN = [[0, 5, 2, 6], [0, 3, 4, 4], [0, 6, 5, 4], [0, 5, 3, 4], [0, 2, 5, 4]];
+function makeTrack(seed: number, party: boolean): Track {
+  let x = seed * 9301 + 49297; const rnd = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  const minor = party ? rnd() < 0.5 : rnd() < 0.2; const scale = minor ? MINOR : MAJOR; const root = 55 + Math.floor(rnd() * 9);
+  const prog = (minor ? PROGS_MIN : PROGS_MAJ)[Math.floor(rnd() * (minor ? PROGS_MIN.length : PROGS_MAJ.length))];
+  const prog2 = rnd() < 0.5 ? prog : (minor ? PROGS_MIN : PROGS_MAJ)[Math.floor(rnd() * (minor ? PROGS_MIN.length : PROGS_MAJ.length))];
+  const deg = (d: number, oct = 0) => root + scale[((d % 7) + 7) % 7] + 12 * (Math.floor(d / 7) + oct);
+  const chords = [...prog, ...prog2].map((d) => [deg(d), deg(d + 2), deg(d + 4), ...(rnd() < 0.4 ? [deg(d + 6)] : [])]);
+  const mel = (len: number) => { const out: number[] = []; let d = 7 + Math.floor(rnd() * 4); for (let i = 0; i < len; i++) { if (rnd() < (party ? 0.22 : 0.18)) { out.push(0); continue; } d += Math.round((rnd() - 0.5) * 4); d = Math.max(5, Math.min(13, d)); out.push(deg(d, 1)); } return out; };
+  const melA = mel(16); const melB = rnd() < 0.5 ? [...melA.slice(0, 8), ...mel(8)] : mel(16);
+  const leads: OscillatorType[] = party ? ['square', 'sawtooth', 'triangle'] : ['triangle', 'sine', 'triangle'];
+  return { bpm: party ? 112 + Math.floor(rnd() * 18) : 68 + Math.floor(rnd() * 28), chords, melA, melB, lead: leads[Math.floor(rnd() * leads.length)], pad: party ? 'triangle' : 'sine', arp: rnd() < 0.55, swing: rnd() < 0.3 ? 0.12 : 0 };
+}
+const DAY_TRACKS = Array.from({ length: 10 }, (_, i) => makeTrack(11 + i * 37, false));
+const PARTY_TRACKS = Array.from({ length: 8 }, (_, i) => makeTrack(503 + i * 53, true));
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+let playlist: number[] = []; let lastIdx = -1;
+function nextTrack(kind: 'day' | 'party') {
+  const n = kind === 'day' ? DAY_TRACKS.length : PARTY_TRACKS.length;
+  if (!playlist.length) { playlist = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5); if (playlist[0] === lastIdx && n > 1) playlist.push(playlist.shift()!); }
+  lastIdx = playlist.shift()!; return (kind === 'day' ? DAY_TRACKS : PARTY_TRACKS)[lastIdx];
+}
 export function playMusic(kind: 'day' | 'party' | 'none') {
-  if (track === kind) return; track = kind; if (timer) { clearInterval(timer); timer = null; } if (kind === 'none' || !ctx) return;
-  const s = kind === 'day' ? DAYS[Math.floor(Math.random() * DAYS.length)] : PARTIES[Math.floor(Math.random() * PARTIES.length)]; const beat = 60 / s.bpm / 2; step = 0;
-  timer = window.setInterval(() => {
-    if (!ctx || ctx.state !== 'running') return;
-    const bar = Math.floor(step / 8) % s.chords.length; const ch = s.chords[bar];
-    if (step % 8 === 0) for (const n of ch) tone(mtof(n - 12), beat * 7.5, kind === 'day' ? 'sine' : 'triangle', 0.06, 0, musicGain, 0.08);
-    const m = s.mel[step % s.mel.length]; if (m) tone(mtof(m), beat * 1.6, kind === 'day' ? 'triangle' : 'square', kind === 'day' ? 0.07 : 0.04, 0, musicGain, 0.01);
-    if (kind === 'party') { if (step % 2 === 0) tone(60, 0.15, 'sine', 0.35, 0, musicGain, 0.002, 0.4); if (step % 4 === 2) noise(0.12, 0.12, 0, 2500, musicGain); noise(0.03, 0.05, 0, 8000, musicGain); tone(mtof(ch[0] - 24), beat * 0.9, 'sawtooth', 0.05, 0, musicGain); }
-    else if (step % 4 === 2) tone(mtof(ch[1]), beat, 'sine', 0.035, 0, musicGain);
+  if (track === kind) return; track = kind; playlist = []; if (timer) { clearTimeout(timer); timer = null; } if (kind === 'none' || !ctx) return;
+  startTrack(kind, nextTrack(kind));
+}
+function startTrack(kind: 'day' | 'party', s: Track) {
+  const beat = 60 / s.bpm / 2; step = 0; const total = s.chords.length * 8 * (kind === 'day' ? 4 : 6); // a few loops, then the next song
+  const tick = () => {
+    if (track !== kind) return;
+    if (ctx && ctx.state === 'running') {
+      const bar = Math.floor(step / 8) % s.chords.length; const ch = s.chords[bar]; const inB = Math.floor(step / (s.chords.length * 8)) % 2 === 1;
+      if (step % 8 === 0) for (const n of ch) tone(mtof(n - 12), beat * 7.5, s.pad, kind === 'day' ? 0.05 : 0.045, 0, musicGain, 0.08);
+      const mel = inB ? s.melB : s.melA; const m = mel[step % mel.length];
+      if (m) tone(mtof(m), beat * (kind === 'day' ? 1.7 : 1.1), s.lead, kind === 'day' ? 0.06 : 0.035, 0, musicGain, 0.01);
+      if (s.arp && step % 2 === 1) tone(mtof(ch[(step >> 1) % ch.length]), beat * 0.9, 'sine', kind === 'day' ? 0.025 : 0.02, 0, musicGain, 0.005);
+      if (kind === 'party') { if (step % 2 === 0) tone(60, 0.15, 'sine', 0.32, 0, musicGain, 0.002, 0.4); if (step % 4 === 2) noise(0.12, 0.11, 0, 2500, musicGain); noise(0.03, 0.045, 0, 8000, musicGain); tone(mtof(ch[0] - 24), beat * 0.9, 'sawtooth', 0.045, 0, musicGain); }
+      else if (step % 4 === 2) tone(mtof(ch[1]), beat, 'sine', 0.03, 0, musicGain);
+    }
     step++;
-  }, beat * 1000);
+    if (step >= total) { startTrack(kind, nextTrack(kind)); return; }
+    timer = window.setTimeout(tick, beat * 1000 * (step % 2 ? 1 + s.swing : 1 - s.swing));
+  };
+  tick();
 }

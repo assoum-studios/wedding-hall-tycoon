@@ -440,7 +440,7 @@
  "tut.bigDay": "It's the big day! Press Start the wedding.",
  "tut.goals": "Last thing: Goals shows Rosa's story chapters. Good luck, boss!",
  "tut.meet": "Listen to how they describe their dream. They never give a checklist, so remember the details! Then write the invoice.",
- "tut.moments": "Well done! When a golden circle appears, tap it for a special moment.",
+ "tut.moments": "Well done! Big moments like the cake and the first dance happen on their own. Watch them and keep the guests happy.",
  "tut.nadia": "Nadia",
  "tut.nextDay": "Press Next day until the wedding day arrives.",
  "tut.office": "Open the Office to hire staff and upgrade the hall.",
@@ -513,7 +513,7 @@
  "tips.6": "Build mode: green spots show exactly where an item fits.",
  "tips.7": "Post your best weddings on Vowly to gain followers and more requests.",
  "tips.8": "Paying a loan off early saves half of the remaining interest.",
- "tips.9": "Tap the golden circle at the right moment for bonus happiness.",
+ "tips.9": "The better the night goes, the more the big moments make guests happy.",
  "tips.10": "Upgrades make the hall prettier and make problems rarer.",
  "night.sendStaff": "Staff",
  "night.staffOnWay": "Your staff is on the way",
@@ -584,7 +584,7 @@
  "howto.plan.t": "Plan the night",
  "howto.plan.d": "Pick the theme, flowers, lights, music and food they dream of. Seat the families wisely.",
  "howto.night.t": "Run the wedding",
- "howto.night.d": "Fix problems fast, serve tables, and tap the golden ring at the big moments. Tap the floor to walk there.",
+ "howto.night.d": "Fix problems fast, serve the tables and enjoy the big moments. Tap the floor to walk there.",
  "howto.grow.t": "Grow your business",
  "howto.grow.d": "Hire staff, build and decorate, buy upgrades and new halls with your profits.",
  "howto.legend.t": "Become a legend",
@@ -704,5 +704,6 @@
  "phone.portfolio": "Portfolio",
  "portfolio.count": "weddings in your portfolio",
  "portfolio.empty": "Your first wedding will appear here.",
- "rival.vs": "VS"
+ "rival.vs": "VS",
+ "night.table": "Table {n}"
 }
