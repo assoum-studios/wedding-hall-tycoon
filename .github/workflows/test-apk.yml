@@ -1,0 +1,54 @@
+name: "1. Test APK"
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: Engine (auto = the only engine folder in the repo)
+        type: choice
+        options: [auto, capacitor, godot, unity, webview]
+        default: auto
+permissions:
+  contents: read
+concurrency: { group: test-apk, cancel-in-progress: false }
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: meta
+        name: Engine and version
+        run: |
+          echo "engine=$(bash tools/release/detect-engine.sh '${{ inputs.engine }}')" >> "$GITHUB_OUTPUT"
+          python3 tools/config/studio_config.py check
+          python3 tools/config/studio_config.py version | tr 'A-Z_' 'a-z-' >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/build-game
+        with:
+          engine: ${{ steps.meta.outputs.engine }}
+          variant: test
+          format: apk
+          version-code: ${{ steps.meta.outputs.version-code }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+      - name: Throwaway test key (Actions cache only, never in the repo)
+        uses: actions/cache@v4
+        with: { path: ~/.studio-test-key, key: studio-test-key-v1 }
+      - name: Sign with the test key
+        env:
+          SIGN_STORE_PASSWORD: testtest
+          SIGN_KEY_ALIAS: test
+          SIGN_KEY_PASSWORD: testtest
+        run: |
+          bash tools/release/test-key.sh ~/.studio-test-key
+          export SIGN_KEYSTORE=~/.studio-test-key/test.p12
+          name="$(python3 -c "import json;print(json.load(open('game.config.json'))['game']['id'])")-test-${{ steps.meta.outputs.version-name }}-${{ steps.meta.outputs.version-code }}.apk"
+          bash tools/release/sign.sh build/out/unsigned.apk "build/out/$name"
+          rm build/out/unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk-${{ steps.meta.outputs.version-code }}
+          path: build/out/*.apk
+          retention-days: 14
+          if-no-files-found: error

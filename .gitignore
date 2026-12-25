@@ -11,3 +11,13 @@ android/local.properties
 
 # Downloaded release bundles (delivered separately, not source)
 release-*/
+
+# Studio template: signing material and generated config never in the repo
+*.p12
+*.pem
+upload-password.txt
+service-account*.json
+play-service-account*.json
+/build/
+/dist/
+**/generated/studio/

@@ -1,6 +1,6 @@
 // Late-game stress run: 200 days with money injected so every system (6 halls, plots, research, loans) gets exercised.
 import { newBotGame, botDay } from './bot';
-import { runCheat } from '../src/core/cheats';
+import { runCheat } from './cheats';
 const g = newBotGame('normal', 31337);
 let crash = null as any;
 try {

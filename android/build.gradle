@@ -1,3 +1,6 @@
 plugins {
     id 'com.android.application' version '8.11.1' apply false
+    id 'com.android.library' version '8.11.1' apply false
 }
+// Every module reads the studio.properties written by tools/config/studio_config.py generate --engine webview.
+subprojects { ext.studioProperties = "${rootDir}/generated/studio/studio.properties" }

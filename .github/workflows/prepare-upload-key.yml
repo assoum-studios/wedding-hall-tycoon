@@ -1,0 +1,24 @@
+name: "0. Create upload key (once per game)"
+on: workflow_dispatch
+permissions: {}
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Create encrypted upload key
+        env:
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          HAS_KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
+        run: |
+          [[ "$HAS_KEY" == false ]] || { echo "An upload key is already set. Keep using it." >&2; exit 1; }
+          bash tools/release/create-upload-key.sh "$RUNNER_TEMP/key"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-upload-key
+          path: ${{ runner.temp }}/key/
+          retention-days: 1
+          if-no-files-found: error

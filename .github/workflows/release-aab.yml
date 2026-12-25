@@ -1,0 +1,68 @@
+name: "2. Release AAB"
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: Engine (auto = the only engine folder in the repo)
+        type: choice
+        options: [auto, capacitor, godot, unity, webview]
+        default: auto
+permissions:
+  contents: write   # to create the GitHub release
+concurrency: { group: release, cancel-in-progress: false }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    # This game's upload key was stored as KEYSTORE_* before the template; either name works.
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: meta
+        name: Release gate (fails on test or empty ad IDs)
+        run: |
+          python3 tools/config/studio_config.py check-release
+          echo "engine=$(bash tools/release/detect-engine.sh '${{ inputs.engine }}')" >> "$GITHUB_OUTPUT"
+          python3 tools/config/studio_config.py version | tr 'A-Z_' 'a-z-' >> "$GITHUB_OUTPUT"
+          echo "game=$(python3 -c "import json;print(json.load(open('game.config.json'))['game']['id'])")" >> "$GITHUB_OUTPUT"
+      - name: Check signing secrets
+        env:
+          A: ${{ secrets.UPLOAD_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          B: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          C: ${{ secrets.UPLOAD_KEY_ALIAS || secrets.KEY_ALIAS }}
+          D: ${{ secrets.UPLOAD_KEY_PASSWORD || secrets.KEY_PASSWORD }}
+        run: |
+          for v in A B C D; do [[ -n "${!v}" ]] || { echo "Missing upload key secrets. See docs/SIGNING.md." >&2; exit 1; }; done
+      - uses: ./.github/actions/build-game
+        with:
+          engine: ${{ steps.meta.outputs.engine }}
+          variant: release
+          format: aab
+          version-code: ${{ steps.meta.outputs.version-code }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+      - name: Sign AAB, make universal APK, zip store listing
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 || secrets.KEYSTORE_BASE64 }}
+          SIGN_STORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          SIGN_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS || secrets.KEY_ALIAS }}
+          SIGN_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD || secrets.KEY_PASSWORD }}
+        run: |
+          umask 077
+          export SIGN_KEYSTORE="$RUNNER_TEMP/upload.p12"
+          trap 'rm -f "$SIGN_KEYSTORE"' EXIT
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$SIGN_KEYSTORE"
+          base="${{ steps.meta.outputs.game }}-${{ steps.meta.outputs.version-name }}-${{ steps.meta.outputs.version-code }}"
+          mkdir -p dist
+          bash tools/release/sign.sh build/out/unsigned.aab "dist/$base.aab"
+          bash tools/release/universal-apk.sh "dist/$base.aab" "dist/$base.apk"
+          python3 tools/release/store_listing.py zip "dist/$base-store-listing.zip"
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.meta.outputs.version-name }}-${{ steps.meta.outputs.version-code }}"
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$tag" --notes-file RELEASE_NOTES.txt

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -15,9 +16,9 @@
         android:supportsRtl="true"
         android:hardwareAccelerated="true"
         android:largeHeap="true"
-        android:theme="@style/AppTheme">
-        <!-- AdMob app ID (Wedding Hall Tycoon). Ad unit IDs live in Monetization.java. -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9264992960554966~7841706150" />
+        android:theme="@style/AppTheme"
+        tools:replace="android:allowBackup,android:fullBackupContent,android:dataExtractionRules">
+        <!-- Device backup stays on: it carries the local saves until Play Games cloud save is set up (GAME.md). AdMob app ID comes from studio-android. -->
         <!-- Sharing wedding photos -->
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />

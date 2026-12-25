@@ -15,6 +15,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
+import com.assoumstudios.studio.Studio;
 
 /**
  * The whole game runs offline from the app's bundled assets (assets/www) inside a full-screen WebView.
@@ -23,7 +24,7 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
     private WebView web;
     private WebViewAssetLoader loader;
-    private Monetization money; private Extras extras;
+    private Extras extras;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -54,17 +55,14 @@ public class MainActivity extends Activity {
                 return !"appassets.androidplatform.net".equals(request.getUrl().getHost());
             }
         });
-        // Ads + purchases, reachable from the game as window.NativeBridge (only our own bundled page is ever loaded).
-        money = new Monetization(this, web);
-        web.addJavascriptInterface(money, "NativeBridge");
+        // Studio core (ads, purchases, consent, Play Games, Firebase) as window.StudioBridge; the game calls init with its config.
+        web.addJavascriptInterface(new StudioBridge(this, web), "StudioBridge");
         extras = new Extras(this);
         web.addJavascriptInterface(extras, "NativeExtras");
         setContentView(web);
         hideSystemBars();
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
-        money.start();
-        extras.checkForUpdate();
     }
 
     private void hideSystemBars() {
@@ -92,8 +90,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onPause() { super.onPause(); web.evaluateJavascript("window.__app && window.__app.persist()", null); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); hideSystemBars(); if (money != null) money.onResume(); if (extras != null) extras.onResume(); }
+    @Override protected void onPause() { super.onPause(); web.evaluateJavascript("window.__app && window.__app.persist()", null); web.onPause(); Studio.get().onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); hideSystemBars(); Studio.get().onResume(this); if (extras != null) extras.onResume(); }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onDestroy() { if (extras != null) extras.onDestroy(); if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { Studio.get().onDestroy(); if (extras != null) extras.onDestroy(); if (web != null) web.destroy(); super.onDestroy(); }
 }

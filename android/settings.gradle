@@ -7,3 +7,6 @@ dependencyResolutionManagement {
 }
 rootProject.name = "WeddingHallTycoon"
 include ':app'
+// Studio shared Android core (from studio-game-template), kept at the repo root.
+include ':studio-android'
+project(':studio-android').projectDir = new File(rootDir, '../studio-android')

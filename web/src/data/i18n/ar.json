@@ -723,5 +723,12 @@
  "settings.textSize": "حجم النص",
  "textSize.1": "عادي",
  "textSize.1_15": "كبير",
- "textSize.1_3": "كبير جداً"
+ "textSize.1_3": "كبير جداً",
+ "settings.about": "حول اللعبة",
+ "settings.privacyPolicy": "سياسة الخصوصية",
+ "settings.support": "تواصل مع الدعم",
+ "settings.credits": "شكر وتقدير",
+ "settings.moreGames": "ألعاب أخرى",
+ "settings.achievements": "الإنجازات",
+ "settings.leaderboard": "لوحة المتصدرين"
 }

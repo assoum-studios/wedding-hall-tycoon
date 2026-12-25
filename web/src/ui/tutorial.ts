@@ -1,3 +1,4 @@
+import { studio } from '../studio/bridge';
 // Nadia, Rosa's old assistant, guides the first wedding step by step and unlocks menus one at a time.
 import type { App } from './app';
 import { t } from '../core/i18n';
@@ -43,5 +44,5 @@ export class Tutorial {
     else if (key === 'goals' && e === 'goals') this.finish();
     else if (key === 'plan' && e === 'day' && weddingToday(g)) go('bigDay');
   }
-  finish() { const g = this.app.g; g.s.tutorial.done = true; for (const k of ['office', 'goals', 'build']) g.unlock(k); this.stop(); this.app.refresh(); }
+  finish() { studio('game.setTutorial', { active: false }); const g = this.app.g; g.s.tutorial.done = true; for (const k of ['office', 'goals', 'build']) g.unlock(k); this.stop(); this.app.refresh(); }
 }

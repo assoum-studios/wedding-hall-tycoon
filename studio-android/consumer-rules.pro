@@ -1,0 +1,3 @@
+-keep class com.assoumstudios.studio.Studio { public *; }
+-keep interface com.assoumstudios.studio.Studio$Listener { *; }
+-keep class com.assoumstudios.studio.ReminderWorker { *; }

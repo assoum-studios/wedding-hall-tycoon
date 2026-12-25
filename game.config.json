@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "game": {
+    "id": "weddinghalltycoon",
+    "name": "Wedding Hall Tycoon",
+    "package": "com.assoumstudios.weddinghalltycoon",
+    "orientation": "portrait",
+    "supportEmail": "support@assoumstudios.com",
+    "privacyUrl": "https://assoum-studios.github.io/wedding-hall-tycoon/privacy.html",
+    "moreGamesUrl": "https://play.google.com/store/apps/developer?id=Assoum+Studios",
+    "language": "en",
+    "credits": [
+      {
+        "role": "Made by",
+        "name": "Assoum Studios"
+      },
+      {
+        "role": "Hall know-how",
+        "name": "15 years on the floor of a real wedding hall"
+      },
+      {
+        "role": "Engine",
+        "name": "three.js, Vite"
+      },
+      {
+        "role": "Fonts",
+        "name": "Playfair Display, Oswald, Nunito, Amiri, Cairo (SIL OFL)"
+      }
+    ]
+  },
+  "android": {
+    "minSdk": 26,
+    "compileSdk": 36,
+    "targetSdk": 36
+  },
+  "monetization": {
+    "mode": "free"
+  },
+  "intro": {
+    "studioSeconds": 1.4,
+    "gameSeconds": 1.4,
+    "maxSeconds": 3.0,
+    "skippableAfterFirstLaunch": true
+  },
+  "ads": {
+    "appId": "ca-app-pub-9264992960554966~7841706150",
+    "rewarded": "ca-app-pub-9264992960554966/1052936526",
+    "interstitial": "ca-app-pub-9264992960554966/6825631245",
+    "banner": "",
+    "appOpen": "",
+    "bannerEnabled": false,
+    "appOpenEnabled": false,
+    "interstitialMinSeconds": 240,
+    "maxAdContentRating": "T",
+    "tagForChildDirectedTreatment": false,
+    "tagForUnderAgeOfConsent": false
+  },
+  "playGames": {
+    "enabled": false,
+    "appId": "",
+    "leaderboards": {
+      "net_worth": ""
+    },
+    "achievements": {
+      "first_wedding": "",
+      "five_star_night": "",
+      "second_hall": "",
+      "debt_free": "",
+      "millionaire": ""
+    },
+    "cloudSave": true
+  },
+  "firebase": {
+    "analytics": true,
+    "crashlytics": true
+  },
+  "billing": {
+    "removeAds": {
+      "productId": "remove_ads"
+    },
+    "starterBundle": {
+      "productId": "starter_bundle",
+      "days": 7,
+      "grants": {
+        "cash": 200000,
+        "removeAds": true,
+        "decor": true
+      }
+    },
+    "packs": [
+      {
+        "productId": "cash_small",
+        "consumable": true,
+        "grants": {
+          "cash": 100000
+        }
+      },
+      {
+        "productId": "cash_medium",
+        "consumable": true,
+        "grants": {
+          "cash": 200000
+        }
+      },
+      {
+        "productId": "cash_large",
+        "consumable": true,
+        "grants": {
+          "cash": 1000000
+        }
+      },
+      {
+        "productId": "luxury_decor_pack",
+        "consumable": false,
+        "grants": {
+          "decor": true
+        }
+      },
+      {
+        "productId": "owner_style_pack",
+        "consumable": false,
+        "grants": {
+          "style": true
+        }
+      }
+    ]
+  },
+  "save": {
+    "keys": [
+      "whot_save_0",
+      "whot_save_1",
+      "whot_save_2",
+      "whot_owned"
+    ],
+    "cloudSyncSeconds": 60
+  },
+  "rate": {
+    "minSessions": 2,
+    "minHappyMoments": 2
+  },
+  "notifications": {
+    "dailyReminder": false,
+    "hour": 19,
+    "askAfterPlayMinutes": 8,
+    "title": "Your hall is waiting",
+    "body": "New couples called today."
+  },
+  "theme": {
+    "background": "#2B2233",
+    "surface": "#FBF7EF",
+    "primary": "#7E1F3A",
+    "text": "#2B2233",
+    "font": "Playfair Display"
+  }
+}

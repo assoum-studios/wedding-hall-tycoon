@@ -21,21 +21,26 @@
     <div style="width:min(300px,70vw);height:12px;border-radius:6px;background:rgba(120,40,90,.15);overflow:hidden"><i id="boot-bar" style="display:block;height:100%;width:8%;background:linear-gradient(#fff2b0,#e2b84f);border-radius:6px;transition:width .4s"></i></div>
     <div id="boot-tip" style="max-width:420px;line-height:1.45;opacity:.95"></div>
   </div>
-  <!-- Soft studio intro: Assoum Studios fades in and out (pure CSS so it stays smooth while the game loads), then the game logo on the loading screen -->
+  <!-- Studio intro (studio rule): Assoum Studios ~1.4 s, then the game logo ~1.4 s, 3 s max; tap skips it after the first launch. Pure CSS so it stays smooth while the game loads. -->
   <style>
-    #intro { position: fixed; inset: 0; z-index: 300; background: #ffffff; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: introOut .8s ease 2.6s forwards; }
-    #intro img { width: min(300px, 62vw); opacity: 0; animation: introLogo 2.5s ease .2s forwards; }
-    @keyframes introLogo { 0% { opacity: 0; transform: scale(.94); } 30% { opacity: 1; } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.01); } }
+    #intro { position: fixed; inset: 0; z-index: 300; background: #fbf7ef; display: grid; place-items: center; animation: introOut .25s ease 2.75s forwards; }
+    #intro img { grid-area: 1 / 1; opacity: 0; }
+    #intro .studio { width: min(300px, 62vw); animation: introA 1.4s ease .05s forwards; }
+    #intro .game { width: min(340px, 76vw, 42vh); filter: drop-shadow(0 10px 16px rgba(90,30,70,.25)); animation: introB 1.35s ease 1.45s forwards; }
+    @keyframes introA { 0% { opacity: 0; transform: scale(.95); } 25% { opacity: 1; } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+    @keyframes introB { 0% { opacity: 0; transform: scale(.94); } 30% { opacity: 1; transform: none; } 100% { opacity: 1; } }
     @keyframes introOut { to { opacity: 0; visibility: hidden; } }
-    #boot img { animation: bootLogo .9s ease 2.7s both; }
-    @keyframes bootLogo { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #intro img { animation-duration: .01s !important; } }
   </style>
-  <div id="intro"><img src="brand/assoum-studios.webp" alt="Assoum Studios" /></div>
+  <div id="intro"><img class="studio" src="brand/assoum-studios.webp" alt="Assoum Studios" /><img class="game" src="brand/game-logo.webp" alt="Wedding Hall Tycoon" /></div>
   <script>
     (function () {
       var intro = document.getElementById('intro');
       if (location.search.indexOf('fast') >= 0) { intro.remove(); return; }
-      setTimeout(function () { intro.remove(); }, 3500);
+      var seen = false; try { seen = localStorage.getItem('whot_intro_seen') === '1'; localStorage.setItem('whot_intro_seen', '1'); } catch (e) {}
+      var done = function () { if (intro.parentNode) intro.remove(); };
+      if (seen) intro.addEventListener('pointerdown', done);
+      setTimeout(done, 3000);
     })();
   </script>
   <script type="module" src="/src/main.ts"></script>

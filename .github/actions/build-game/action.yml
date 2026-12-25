@@ -1,0 +1,84 @@
+name: Build game (unsigned)
+description: Builds the game's unsigned APK or AAB with its engine into build/out/unsigned.<format>
+inputs:
+  engine: { description: capacitor | godot | unity | webview, required: true }
+  variant: { description: test | release, required: true }
+  format: { description: apk | aab, required: true }
+  version-code: { description: Build number, required: true }
+  unity-license: { description: UNITY_LICENSE secret (Unity only), required: false, default: "" }
+  unity-email: { description: UNITY_EMAIL secret (Unity only), required: false, default: "" }
+  unity-password: { description: UNITY_PASSWORD secret (Unity only), required: false, default: "" }
+runs:
+  using: composite
+  steps:
+    - name: Generate config for this build
+      shell: bash
+      run: python3 tools/config/studio_config.py generate --engine "${{ inputs.engine }}" --variant "${{ inputs.variant }}" --version-code "${{ inputs.version-code }}"
+
+    - name: Java
+      uses: actions/setup-java@v4
+      with: { distribution: temurin, java-version: "21" }
+
+    # Capacitor
+    - if: inputs.engine == 'capacitor'
+      uses: actions/setup-node@v4
+      with: { node-version: "24", cache: npm, cache-dependency-path: capacitor/package-lock.json }
+    - if: inputs.engine == 'capacitor'
+      shell: bash
+      run: bash capacitor/ci/build.sh "${{ inputs.format }}"
+
+    # WebView shell (Wedding Hall Tycoon): Vite game in web/, native Android app in android/
+    - if: inputs.engine == 'webview'
+      uses: actions/setup-node@v4
+      with: { node-version: "20", cache: npm, cache-dependency-path: web/package-lock.json }
+    - if: inputs.engine == 'webview'
+      uses: gradle/actions/setup-gradle@v4
+      with: { gradle-version: "8.14.3" }
+    - if: inputs.engine == 'webview'
+      shell: bash
+      run: bash android/ci/build.sh "${{ inputs.format }}"
+
+    # Godot
+    - if: inputs.engine == 'godot'
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/godot-*
+          ~/.local/share/godot/export_templates
+        key: godot-${{ hashFiles('godot/ci/GODOT_VERSION') }}
+    - if: inputs.engine == 'godot'
+      shell: bash
+      run: bash godot/ci/build.sh "${{ inputs.format }}"
+
+    # Unity (North Pass setup: executeMethod build script)
+    - if: inputs.engine == 'unity'
+      name: Free disk space for Unity
+      shell: bash
+      run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+    - if: inputs.engine == 'unity'
+      uses: actions/cache@v4
+      with:
+        path: unity/Library
+        key: unity-library-${{ hashFiles('unity/Packages/packages-lock.json', 'unity/ProjectSettings/ProjectVersion.txt') }}
+    - if: inputs.engine == 'unity'
+      uses: game-ci/unity-builder@v4
+      env:
+        UNITY_LICENSE: ${{ inputs.unity-license }}
+        UNITY_EMAIL: ${{ inputs.unity-email }}
+        UNITY_PASSWORD: ${{ inputs.unity-password }}
+      with:
+        projectPath: unity
+        targetPlatform: Android
+        androidExportType: ${{ inputs.format == 'aab' && 'androidAppBundle' || 'androidPackage' }}
+        buildMethod: StudioKit.Editor.StudioBuild.BuildFromCommandLine
+        versioning: None
+        customParameters: -studioFormat ${{ inputs.format }}
+    - if: inputs.engine == 'unity'
+      shell: bash
+      run: |
+        mkdir -p build/out
+        cp "unity/Builds/Android/unsigned.${{ inputs.format }}" "build/out/unsigned.${{ inputs.format }}"
+
+    - name: Check output
+      shell: bash
+      run: test -s "build/out/unsigned.${{ inputs.format }}" && ls -l build/out

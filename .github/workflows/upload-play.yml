@@ -1,0 +1,46 @@
+name: "3. Upload to Play"
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track
+        type: choice
+        options: [closed testing, production]
+        default: closed testing
+      tag:
+        description: GitHub release tag to upload (empty = latest release)
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency: { group: play-upload, cancel-in-progress: false }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.tag }}"
+          [[ -n "$tag" ]] || tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p dist && gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.aab' --dir dist
+          (cd dist && gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt && sha256sum --check --ignore-missing SHA256SUMS.txt)
+          echo "aab=$(ls dist/*.aab)" >> "$GITHUB_OUTPUT"
+          echo "package=$(python3 -c "import json;print(json.load(open('game.config.json'))['game']['package'])")" >> "$GITHUB_OUTPUT"
+          echo "track=${{ inputs.track == 'production' && 'production' || 'alpha' }}" >> "$GITHUB_OUTPUT"
+          bash tools/release/release-notes.sh whatsnew
+      - if: inputs.track == 'production'
+        name: Production needs the full store listing kit
+        run: python3 tools/release/store_listing.py check --strict
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.meta.outputs.package }}
+          releaseFiles: ${{ steps.meta.outputs.aab }}
+          track: ${{ steps.meta.outputs.track }}
+          status: completed
+          whatsNewDirectory: whatsnew

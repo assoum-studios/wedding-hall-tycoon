@@ -723,5 +723,12 @@
  "settings.textSize": "Text size",
  "textSize.1": "Normal",
  "textSize.1_15": "Large",
- "textSize.1_3": "Extra large"
+ "textSize.1_3": "Extra large",
+ "settings.about": "About",
+ "settings.privacyPolicy": "Privacy policy",
+ "settings.support": "Contact support",
+ "settings.credits": "Credits",
+ "settings.moreGames": "More games",
+ "settings.achievements": "Achievements",
+ "settings.leaderboard": "Leaderboard"
 }

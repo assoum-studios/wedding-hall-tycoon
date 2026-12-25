@@ -1,5 +1,10 @@
 plugins { id 'com.android.application' }
 
+// Version and IDs come from game.config.json + VERSION through studio.properties (env vars still win for local builds).
+def studio = new Properties()
+def studioFile = file(project.findProperty('studioProperties') ?: "${rootDir}/generated/studio/studio.properties")
+if (studioFile.exists()) studioFile.withInputStream { studio.load(it) }
+
 android {
     namespace 'com.assoumstudios.weddinghalltycoon'
     compileSdk 36
@@ -7,8 +12,8 @@ android {
         applicationId 'com.assoumstudios.weddinghalltycoon'
         minSdk 26            // Android 8.0
         targetSdk 36
-        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
-        versionName System.getenv('VERSION_NAME') ?: '1.0.0'
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: studio.getProperty('versionCode', '1'))
+        versionName System.getenv('VERSION_NAME') ?: studio.getProperty('versionName', '1.0.0')
     }
     signingConfigs {
         release {
@@ -39,11 +44,9 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
-    implementation 'androidx.core:core:1.13.1'
-    // Ads (AdMob) + the consent message for Europe/UK, and Google Play purchases.
-    implementation 'com.google.android.gms:play-services-ads:24.4.0'
-    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
-    implementation 'com.android.billingclient:billing:8.0.0'
+    implementation 'androidx.core:core:1.17.0'
+    // Ads, consent, purchases, Play Games, Firebase: the studio core.
+    implementation project(':studio-android')
     // Google's in-app rating popup and in-app update prompt.
     implementation 'com.google.android.play:review:2.0.2'
     implementation 'com.google.android.play:app-update:2.1.0'

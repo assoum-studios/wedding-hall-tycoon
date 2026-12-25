@@ -1,11 +1,8 @@
-// ===================================================================================
-//  DEVELOPER CHEATS — REMOVE BEFORE RELEASE.
-//  Set CHEATS_ENABLED = false (or delete this file's use in Settings) for the store build.
-// ===================================================================================
-import type { Game } from './game';
-import { HALLS } from './data';
-import { genCandidate, hire } from '../staff/staff';
-import { ensureLayout, autoLayout } from '../world/layout';
+// Developer cheats for the stress test only. Not part of the app build (moved out of src/ in 2.2.0).
+import type { Game } from '../src/core/game';
+import { HALLS } from '../src/core/data';
+import { genCandidate, hire } from '../src/staff/staff';
+import { ensureLayout, autoLayout } from '../src/world/layout';
 
 export const CHEATS_ENABLED = false; // switched off for release builds; tests pass force=true
 

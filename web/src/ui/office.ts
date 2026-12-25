@@ -11,7 +11,7 @@ import { take, canTake, payOff, payoffAmount, owed, loanDef, loanRate, payRosaDe
 import { buildPlot, plotCost, plotIncome } from '../business/plots';
 import { buyUpgrade, upgradeCost, expand, expandCost, buyHall, hallUnlockable, switchHall, startResearch, researchAvailable, dailyUpkeep as _u } from '../world/hallOps';
 import { capacity, hallDims } from '../world/layout';
-import { runCheat, CHEATS_ENABLED } from '../core/cheats';
+import { studio, studioConfig, playGamesOn } from '../studio/bridge';
 import { h, div, btn, ic, modal, tabs, toast, bar, toggle, confirmBox, stars } from './dom';
 import { sfx } from '../audio/audio';
 import { onStoreChange, isNative, decorOwned, showRewarded, restore as restorePurchases, privacyOptionsRequired, showPrivacyOptions } from '../business/monetize';
@@ -217,7 +217,12 @@ function settingsView(app: App, closeOffice: () => void) {
   const seg = <T extends string>(opts: T[], cur: T, label: (o: T) => string, pick: (o: T) => void) => { const wrap = h('div', { class: 'choice-grid' }); const draw = (c: T) => wrap.replaceChildren(...opts.map((o) => h('button', { class: 'choice' + (o === c ? ' on' : ''), onClick: () => { pick(o); draw(o); } }, label(o)))); draw(cur); return wrap; };
   const slider = (v: number, min: number, max: number, step: number, on: (n: number) => void) => { const s = h('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(v), style: { maxWidth: '200px' } }) as HTMLInputElement; s.addEventListener('change', () => on(Number(s.value))); return s; };
   const nameIn = h('input', { type: 'text', value: g.hall.name, maxlength: '28' }) as HTMLInputElement; nameIn.addEventListener('change', () => { g.hall.name = nameIn.value.trim() || g.hall.name; app.world.loadHall(); app.world.setupDay(); app.persist(); });
-  const cheatIn = h('input', { type: 'text', placeholder: 'ROSE-…' }) as HTMLInputElement;
+  const G = studioConfig.game ?? {};
+  const privacyUrl: string = G.privacyUrl || 'https://assoum-studios.github.io/wedding-hall-tycoon/privacy.html';
+  const supportEmail: string = G.supportEmail || 'support@assoumstudios.com';
+  const moreGames: string = G.moreGamesUrl || 'https://play.google.com/store/apps/developer?id=Assoum+Studios';
+  const openUrl = (url: string) => { if (isNative()) studio('app.openUrl', { url }); else window.open(url, '_blank', 'noopener'); };
+  const mail = () => { if (isNative()) studio('app.email', { to: supportEmail, subject: 'Wedding Hall Tycoon ' + __APP_VERSION__ }); else location.href = 'mailto:' + supportEmail; };
   return [h('div', { class: 'card' },
     row(t('settings.hallName'), h('div', { style: { width: '220px' } }, nameIn)),
     row(t('settings.quality'), seg(['smooth', 'high', 'ultra'] as const, st.quality, (o) => t('quality.' + o), (o) => { st.quality = o; apply(); })),
@@ -229,15 +234,22 @@ function settingsView(app: App, closeOffice: () => void) {
     hasNative() ? row(t('settings.reminders'), toggle(st.reminders !== false, (v) => { st.reminders = v; if (v) askNotifications(); else cancelReminder(); apply(); })) : null,
     row(t('settings.bubbles'), toggle(st.bubbles, (v) => { st.bubbles = v; apply(); })), row(t('settings.floating'), toggle(st.floatingMoney, (v) => { st.floatingMoney = v; apply(); })),
     row(t('settings.language'), seg(['en', 'ar'] as const, getLang(), (o) => (o === 'en' ? 'English' : 'العربية'), (o) => { setLang(o); closeOffice(); })),
-    CHEATS_ENABLED ? row(t('settings.cheat'), h('div', { class: 'row', style: { width: '260px' } }, cheatIn, btn(t('settings.apply'), () => { const ok = runCheat(g, cheatIn.value); toast(ok ? t('settings.cheatOk') : t('settings.cheatBad'), ok ? 'good' : 'bad'); if (ok) { app.world.loadHall(); app.world.setupDay(); app.refresh(); } }, 'small'))) : null,
     h('div', { class: 'title', style: { marginTop: '12px' } }, t('save.backup')), h('div', { class: 'sub' }, t('save.backupHelp')),
     h('div', { class: 'row wrap', style: { marginTop: '6px' } },
       btn('📋 ' + t('save.copy'), async () => { app.persist(); const code = exportCode(g.s); try { await navigator.clipboard.writeText(code); toast(t('save.copied'), 'good'); } catch { showCode(code); } }, 'small'),
       btn('💾 ' + t('save.download'), () => { app.persist(); const blob = new Blob([exportCode(g.s)], { type: 'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wedding-hall-tycoon-save.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'small'),
       btn('📥 ' + t('save.import'), () => importDialog(app, closeOffice), 'small ghost')),
-    isNative() ? h('div', { class: 'row wrap', style: { marginTop: '10px' } }, btn(t('store.restore'), () => restorePurchases(), 'small ghost'), privacyOptionsRequired() ? btn(t('settings.privacy'), () => showPrivacyOptions(), 'small ghost') : null) : null,
+    h('div', { class: 'title', style: { marginTop: '12px' } }, t('settings.about')),
+    h('div', { class: 'row wrap', style: { marginTop: '6px' } },
+      btn(t('settings.privacyPolicy'), () => openUrl(privacyUrl), 'small ghost'),
+      btn(t('settings.support'), mail, 'small ghost'),
+      btn(t('settings.credits'), () => showCredits(), 'small ghost'),
+      btn(t('settings.moreGames'), () => openUrl(moreGames), 'small ghost'),
+      isNative() ? btn(t('store.restore'), () => restorePurchases(), 'small ghost') : null,
+      privacyOptionsRequired() ? btn(t('settings.privacy'), () => showPrivacyOptions(), 'small ghost') : null,
+      playGamesOn() ? btn(t('settings.achievements'), () => studio('games.showAchievements'), 'small ghost') : null),
     h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } }, btn(t('howto.title'), () => showHowTo(), 'ghost'), btn(t('settings.backToTitle'), () => { closeOffice(); app.backToTitle(); }, 'red'))),
-    h('div', { class: 'sub', style: { textAlign: 'center' } }, t('settings.version', { v: '2.1.0' }))];
+    h('div', { class: 'sub', style: { textAlign: 'center' } }, t('settings.version', { v: __APP_VERSION__ }))];
 }
 export { num, staffIn, PLOT_BY_ID, loanDef, shopItem, stars, ic, _u };
 
@@ -272,4 +284,13 @@ function importDialog(app: App, closeOffice: () => void) {
       const s = importCode(ta.value, app.g.s.slot); if (!s) { toast(t('save.bad'), 'bad'); return; }
       confirmBox(t('save.replace'), t('save.importGo'), () => { m.close(); closeOffice(); app.startNew(s.slot, s, false); toast(t('save.imported'), 'good'); });
     }, 'green'))], { cls: 'narrow' });
+}
+
+/** Credits card (studio rule: every game lists its credits in settings). */
+function showCredits() {
+  const list: { role: string; name: string }[] = studioConfig.game?.credits ?? [{ role: 'Made by', name: 'Assoum Studios' }];
+  const m = modal(t('settings.credits'), h('div', { class: 'card', style: { textAlign: 'center' } },
+    h('img', { src: 'brand/assoum-studios.webp', alt: 'Assoum Studios', style: { width: '180px', margin: '4px auto 10px', display: 'block' } }),
+    ...list.map((c) => h('div', { dir: 'auto', style: { margin: '8px 0' } }, h('div', { class: 'sub', dir: 'auto' }, c.role), h('div', { dir: 'auto', style: { fontWeight: '800' } }, c.name)))));
+  void m;
 }

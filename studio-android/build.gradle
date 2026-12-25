@@ -1,0 +1,65 @@
+// Assoum Studios shared Android core: consent, ads, billing, Play Games, Firebase,
+// review, in-app update, reminders and haptics behind one JSON bridge (Studio.call).
+// Used by capacitor/, godot/ and unity/. Values come from a studio.properties file
+// written by tools/config/studio_config.py generate.
+plugins { id 'com.android.library' }
+
+def studioProps = new Properties()
+// Unity copies this module into StudioCore.androidlib, where the file sits in generated/studio/.
+def propsPath = project.findProperty('studioProperties') ?: System.getenv('STUDIO_PROPERTIES') ?:
+    (file("${projectDir}/generated/studio/studio.properties").exists() ? "${projectDir}/generated/studio/studio.properties" : "${projectDir}/studio.properties")
+def propsFile = file(propsPath)
+if (propsFile.exists()) propsFile.withInputStream { studioProps.load(it) }
+def sp = { String k, String d -> (studioProps.getProperty(k) ?: d) }
+
+android {
+    namespace 'com.assoumstudios.studio'
+    compileSdk sp('compileSdk', '36') as int
+    defaultConfig {
+        minSdk sp('minSdk', '24') as int
+        consumerProguardFiles 'consumer-rules.pro'
+        // Google test app ID is the fallback so a missing file never ships live IDs by accident.
+        resValue 'string', 'studio_admob_app_id', sp('admobAppId', 'ca-app-pub-3940256099942544~3347511713')
+        resValue 'string', 'studio_pgs_app_id', sp('playGamesAppId', '')
+    }
+    buildFeatures { resValues true; buildConfig false }
+    // Godot/Unity: Firebase values from google-services.json (Capacitor uses the google-services plugin instead).
+    def gsPath = sp('googleServicesJson', '')
+    if (!(gsPath && file(gsPath).exists())) gsPath = "${projectDir}/generated/studio/google-services.json"
+    if (file(gsPath).exists()) {
+        def gs = new groovy.json.JsonSlurper().parse(file(gsPath))
+        def appId = sp('applicationId', '')
+        def pkgOf = { c -> c.client_info.android_client_info.package_name }
+        def client = gs.client.find { pkgOf(it) == appId } ?: gs.client.find { pkgOf(it) == appId.replaceAll(/\.test$/, '') } ?: gs.client[0]
+        defaultConfig {
+            resValue 'string', 'google_app_id', client.client_info.mobilesdk_app_id
+            resValue 'string', 'gcm_defaultSenderId', gs.project_info.project_number
+            resValue 'string', 'project_id', gs.project_info.project_id
+            resValue 'string', 'google_api_key', client.api_key[0].current_key
+            resValue 'string', 'google_crash_reporting_api_key', client.api_key[0].current_key
+            if (gs.project_info.storage_bucket) resValue 'string', 'google_storage_bucket', gs.project_info.storage_bucket
+            resValue 'string', 'com.google.firebase.crashlytics.mapping_file_id', UUID.randomUUID().toString()
+            resValue 'string', 'com.google.firebase.crashlytics.build_id', UUID.randomUUID().toString()
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+    api 'com.google.android.gms:play-services-ads:25.6.0'
+    api 'com.google.android.ump:user-messaging-platform:4.0.0'
+    api 'com.android.billingclient:billing:9.2.1'
+    api 'com.google.android.gms:play-services-games-v2:22.1.0'
+    api platform('com.google.firebase:firebase-bom:35.3.0')
+    api 'com.google.firebase:firebase-analytics'
+    api 'com.google.firebase:firebase-crashlytics'
+    implementation 'com.google.android.play:review:2.0.2'
+    implementation 'com.google.android.play:app-update:2.1.0'
+    implementation 'androidx.work:work-runtime:2.12.0'
+    implementation 'androidx.core:core:1.17.0'
+    testImplementation 'junit:junit:4.13.2'
+}

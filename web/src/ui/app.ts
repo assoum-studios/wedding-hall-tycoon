@@ -24,6 +24,7 @@ import { openPhone, showIncomingCall } from './phoneUI';
 import { showNews } from './news';
 import { Tutorial } from './tutorial';
 import { showHowTo } from './howto';
+import { studio, unlock, submitScore, track } from '../studio/bridge';
 import { initMonetize, bindGame, setPremiumDecorList, isNative, showRewarded, maybeInterstitial } from '../business/monetize';
 import { maybeStarterOffer, openStore } from './storeUI';
 import { maybeAskReview, sharePhoto, scheduleReminder, cancelReminder, offlineEarnings, hasNative, notificationsAllowed, askNotifications } from '../business/extras';
@@ -62,7 +63,7 @@ export class App {
     this.applySettings(); this.bindGame();
     this.world.loadHall(); this.world.setupDay(); this.world.viewHall(true);
     this.tutorial = new Tutorial(this);
-    if (!this.g.s.tutorial.done) this.tutorial.start();
+    if (!this.g.s.tutorial.done) { this.tutorial.start(); studio('game.setTutorial', { active: true }); }
     void showHowTo;
     const login = checkLogin(this.g); if (login) setTimeout(() => toast(t('gift.streak', { n: login.streak, m: money(login.reward) }), 'good'), 1200);
     this.refresh(); this.persist(); playMusic('day');
@@ -307,6 +308,15 @@ export class App {
   showReport(rec: WeddingRecord) {
     const g = this.g;
     if (rec.profit > 0) setTimeout(() => coinBurst(16), 600);
+    // Play Games (hidden while its IDs are blank) and analytics.
+    const owned = g.s.halls.filter((x) => x.owned).length;
+    track('wedding_done', { day: g.s.day, happiness: Math.round(rec.happiness), profit: Math.round(rec.profit) });
+    if (g.s.history.length >= 1) unlock('first_wedding');
+    if (rec.happiness >= CFG.happiness.perfect) unlock('five_star_night');
+    if (owned >= 2) unlock('second_hall');
+    if (g.s.money >= 1_000_000) unlock('millionaire');
+    if (g.s.history.length > 5 && g.s.loans.length === 0) unlock('debt_free');
+    submitScore('net_worth', g.s.money);
     const close = () => { this.nightUI?.remove(); this.nightUI = null; this.night = null; this.world.endNight(); this.world.viewHall(); playMusic('day'); this.refresh(); this.persist(); this.tutorial?.event('report'); if (chapterReady(g)) setTimeout(() => openGoals(this, 'chapter'), 300); else if (g.s.history.length === 1) setTimeout(() => maybeStarterOffer(this), 900); else if (g.s.history.length === 2) setTimeout(() => this.askReminders(), 900); else maybeInterstitial(g.s.day); maybeAskReview(g, rec.happiness); };
     const line = (k: string, v: string, cls = '') => h('div', { class: 'list-line' }, h('span', {}, k), h('b', { class: cls }, v));
     const label = (k: string) => t('plan.' + k);
