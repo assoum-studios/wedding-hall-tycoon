@@ -170,7 +170,7 @@ export class World {
       if (Math.abs(dT - this.stage.dayT) > 0.003) { this.stage.setDayTime(dT); this.view.setMood(Math.max(0, (dT - 0.38) / 0.62), 0); }
     }
     if (this.presentation && this.mode === 'day' && performance.now() - this.lastUserMove > 6000) this.rig.goal.yaw += dt * 0.06;
-    if (this.weather) { this.weather.obj.visible = this.mode === 'day'; if (this.weather.obj.visible) this.weather.update(dt, t, this.rig.target); }
+    if (this.weather) { this.weather.obj.visible = this.mode === 'day' && !this.rig.interior; /* the hall is a roofless cut-away: no rain on the dance floor */ if (this.weather.obj.visible) this.weather.update(dt, t, this.rig.target); }
     if (this.marker?.visible) { const m = this.marker.material as THREE.MeshBasicMaterial; m.opacity = 0.6 + Math.sin(t * 6) * 0.4; }
   }
 
@@ -238,7 +238,9 @@ export class World {
     const o = this.addPerson(ownerLook(this.g), base.clone().add(new THREE.Vector3(0, 0, -1.0)), 0, 'owner'); o.anim = 'sitTalk';
     const gp = this.addPerson(groom, base.clone().add(new THREE.Vector3(-0.55, 0, 1.15)), Math.PI, 'guest'); gp.anim = 'sitTalk';
     const bp = this.addPerson(bride, base.clone().add(new THREE.Vector3(0.55, 0, 1.15)), Math.PI, 'guest'); bp.anim = 'sit';
-    this.rig.flyTo(base.clone().add(new THREE.Vector3(0.0, 0.8, 0.2)), 5.0, 0.28, 0.45, true); this.rig.snap(); this.rig.locked = true;
+    // Three-quarter side view: the couple and the owner face each other across the desk, both seen in profile.
+    const portrait = window.innerHeight > window.innerWidth;
+    this.rig.flyTo(base.clone().add(new THREE.Vector3(0.0, 0.9, 0.1)), portrait ? 6.4 : 5.0, 0.3, 1.2, true); this.rig.snap(); this.rig.locked = true;
     return { groom: gp, bride: bp, owner: o };
   }
   endMeeting() { this.extra.clear(); this.rig.locked = false; this.setupDay(); this.viewHall(true); }

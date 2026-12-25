@@ -32,13 +32,13 @@ export const TEX = {
   glassTower: (lit: boolean) => canvasTex('tower' + lit, 128, 512, (c) => { c.fillStyle = '#7f98b5'; c.fillRect(0, 0, 128, 512); for (let y = 0; y < 32; y++) for (let x = 0; x < 6; x++) { const on = lit && Math.random() < 0.45; c.fillStyle = on ? `hsl(48,80%,${68 + Math.random() * 20}%)` : `hsl(210,25%,${42 + Math.random() * 15}%)`; c.fillRect(x * 21 + 2, y * 16 + 2, 18, 12); } }),
   sign: (text: string, bg = '#c94f7f', fg = '#fff3d6') => canvasTex('sign' + text + bg, 512, 128, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, bg); g.addColorStop(1, '#0d1f52'); c.fillStyle = g; c.fillRect(0, 0, 512, 128);
-    c.strokeStyle = '#e8c35a'; c.lineWidth = 8; c.strokeRect(6, 6, 500, 116); c.fillStyle = fg; c.font = 'bold 54px "Lilita One", "Lalezar", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 256, 68);
+    c.strokeStyle = '#e8c35a'; c.lineWidth = 8; c.strokeRect(6, 6, 500, 116); c.fillStyle = fg; c.font = '800 50px "Playfair Display", "Amiri", Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 256, 68);
   }, 1),
   forSale: () => canvasTex('forsale', 256, 128, (c) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 256, 128); c.strokeStyle = '#2e7d32'; c.lineWidth = 10; c.strokeRect(5, 5, 246, 118); c.fillStyle = '#2e7d32'; c.font = 'bold 44px sans-serif'; c.textAlign = 'center'; c.fillText('$', 128, 82); }),
   leaves: () => canvasTex('leaves', 128, 128, (c) => { c.fillStyle = '#4f8f3a'; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 400; i++) { c.fillStyle = `hsl(${95 + Math.random() * 30},50%,${28 + Math.random() * 30}%)`; c.beginPath(); c.arc(Math.random() * 128, Math.random() * 128, 2 + Math.random() * 4, 0, Math.PI * 2); c.fill(); } }),
   billboard: (text: string) => canvasTex('bb' + text, 512, 256, (c) => {
     const g = c.createLinearGradient(0, 0, 512, 256); g.addColorStop(0, '#ff5d8f'); g.addColorStop(1, '#1f3c88'); c.fillStyle = g; c.fillRect(0, 0, 512, 256);
-    c.fillStyle = '#fff'; c.font = 'bold 56px "Lilita One", sans-serif'; c.textAlign = 'center'; c.fillText(text, 256, 120); c.font = 'bold 34px sans-serif'; c.fillStyle = '#ffe9a8'; c.fillText('♥ ♥ ♥', 256, 190);
+    c.fillStyle = '#fff'; c.font = '800 54px "Playfair Display", "Amiri", Georgia, serif'; c.textAlign = 'center'; c.fillText(text, 256, 120); c.font = 'bold 34px sans-serif'; c.fillStyle = '#ffe9a8'; c.fillText('♥ ♥ ♥', 256, 190);
   }),
 };
 

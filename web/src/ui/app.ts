@@ -142,7 +142,7 @@ export class App {
       g.unlocked('office') ? this.dockBtn('office', t('dock.office'), () => openOffice(this), 0, 'btn-office') : null,
       g.unlocked('goals') ? this.dockBtn('trophy', t('dock.goals'), () => openGoals(this), claim, 'btn-goals') : null,
       g.unlocked('build') ? this.dockBtn('hammer', t('dock.build'), () => openStudio(this), 0, 'btn-build') : null,
-      h('div', { class: 'main-action' }, btn([ic(wed ? 'play' : 'next'), mainLabel], () => this.mainAction(), (wed ? 'green' : 'gold') + ' big', { id: 'btn-main' })));
+      h('div', { class: 'main-action' }, btn([ic(wed ? 'play' : 'next'), mainLabel], () => this.mainAction(), (wed ? 'gold' : '') + ' big', { id: 'btn-main' })));
     this.hud.replaceChildren(top, this.upNext() ?? '', dock);
     this.tutorial?.decorate();
   }
