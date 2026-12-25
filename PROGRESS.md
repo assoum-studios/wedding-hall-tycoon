@@ -10,5 +10,5 @@
       VERSION 2.2.0, GAME.md (exceptions), StudioBridge.java + web/src/studio/bridge.ts, monetize.ts on the studio core,
       studio intro (≤3 s, skippable), settings About rows + credits, cheat code removed from the app (tests/cheats.ts)
 - [x] Store texts EN + AR (store/text, store/text/ar), RELEASE_NOTES.txt + RELEASE_NOTES.ar.txt
-- [ ] 5b. Remaining UI pass: night HUD + report screens check, difficulty tuning (hard squeezes margins)
+- [x] 5b. Night phase labels readable; Hard/Legend squeeze margins (day 30: normal ~$37k, hard ~$18k, legend ~$14k)
 - [ ] 6. Designed store screenshots (phone, 7", 10"), then Release AAB (workflow 2) + Upload to Play closed testing (workflow 3)

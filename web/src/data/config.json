@@ -28,10 +28,10 @@
    "ar": "صعب",
    "startMoney": 9000,
    "interestMult": 1.3,
-   "budgetMult": 0.92,
+   "budgetMult": 0.88,
    "problemMult": 1.3,
    "victorStrength": 1.15,
-   "costMult": 1.1,
+   "costMult": 1.2,
    "repGainMult": 0.85
   },
   "legend": {
@@ -39,10 +39,10 @@
    "ar": "أسطوري",
    "startMoney": 5000,
    "interestMult": 1.6,
-   "budgetMult": 0.85,
+   "budgetMult": 0.8,
    "problemMult": 1.6,
    "victorStrength": 1.3,
-   "costMult": 1.2,
+   "costMult": 1.32,
    "repGainMult": 0.7
   }
  },
