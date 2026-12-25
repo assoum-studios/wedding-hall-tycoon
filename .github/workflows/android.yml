@@ -1,9 +1,7 @@
 name: Build signed Android App Bundle (.aab)
 
 on:
-  push:
-    branches: ['**']
-  workflow_dispatch:
+  workflow_dispatch:   # manual only (studio rule): pushes never start a build
 
 permissions:
   contents: write
