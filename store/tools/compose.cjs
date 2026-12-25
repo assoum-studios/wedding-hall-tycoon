@@ -22,7 +22,10 @@ const font = (f) => data(path.resolve(__dirname, '../../web/node_modules/@fontso
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: W, height: H } });
   fs.mkdirSync(out, { recursive: true });
   let i = 0;
-  for (const [file, label, cap] of SHOTS) {
+  // Tablet capture 19 caught a problem bubble instead of a special request.
+  const OVERRIDE = kind === 'phone' ? {} : { '19-report': ['ON THE FLOOR', 'Every night has<br>its surprises'] };
+  for (const [file, label0, cap0] of SHOTS) {
+    const [label, cap] = OVERRIDE[file] ?? [label0, cap0];
     const src = path.join(raw, `${prefix}-${file}.png`); if (!fs.existsSync(src)) { console.log('missing', src); continue; }
     i++; const tilt = i % 2 ? -1.2 : 1.2; const imgW = Math.round(W * (kind === 'phone' ? 0.74 : 0.8));
     const html = `<!doctype html><html><head><style>
