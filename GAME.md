@@ -76,3 +76,4 @@ Saves stay in WebView localStorage on `https://appassets.androidplatform.net` un
 - **Privacy URL on GitHub Pages** (docs/privacy.html on branch claude/serene-bohr-ontoh7). The config check accepts this URL for this game only.
 - **Signing secrets.** The upload key was stored as KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD before the template. The release workflow uses the UPLOAD_* names and falls back to these.
 - **Reminder and review** stay in the game's NativeExtras (Arabic text, wedding-night happy moments).
+- **Release workflow file is `android.yml`** (template: release-aab.yml). The repo's default branch is claude/serene-bohr-ontoh7, and GitHub only lets Actions start workflows it registered from there; android.yml is the registered path. It builds the signed AAB and, with "upload: closed testing", uploads it to the Play closed track (alpha). Once this branch is merged into the default branch, "3. Upload to Play" also works on its own.

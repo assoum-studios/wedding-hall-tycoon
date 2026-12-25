@@ -7,9 +7,10 @@
 - 5b: night HUD/report check, difficulty tuning; then store screenshots and the release.
 
 ## How to release (template workflows, all manual)
-1. Actions → "2. Release AAB" (engine auto = webview). Signs with UPLOAD_* or the existing KEYSTORE_* secrets.
+1. Actions → "2. Release AAB (and optional upload to Play)" (file android.yml), branch claude/cool-hawking-5chf90,
+   upload = "closed testing". Signs with UPLOAD_* or the existing KEYSTORE_* secrets; uploading needs PLAY_SERVICE_ACCOUNT_JSON.
    versionCode = minutes since 2025-01-01 (far above the last code 39), versionName from VERSION.
-2. Actions → "3. Upload to Play", track "closed testing" (needs PLAY_SERVICE_ACCOUNT_JSON).
+2. "3. Upload to Play" works on its own only after this branch is merged into the default branch.
 Local: `python3 tools/config/studio_config.py generate --engine webview` before `npm run dev` to test with the config.
 
 ## Waiting on owner

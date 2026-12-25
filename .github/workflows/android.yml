@@ -1,4 +1,5 @@
-name: "2. Release AAB"
+name: "2. Release AAB (and optional upload to Play)"
+# Kept at android.yml: the repo's default branch registers workflows by this path (GAME.md, Exceptions).
 on:
   workflow_dispatch:
     inputs:
@@ -7,6 +8,11 @@ on:
         type: choice
         options: [auto, capacitor, godot, unity, webview]
         default: auto
+      upload:
+        description: Also upload the signed AAB to Play
+        type: choice
+        options: ["no", "closed testing"]
+        default: "no"
 permissions:
   contents: write   # to create the GitHub release
 concurrency: { group: release, cancel-in-progress: false }
@@ -66,3 +72,16 @@ jobs:
           tag="v${{ steps.meta.outputs.version-name }}-${{ steps.meta.outputs.version-code }}"
           gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$tag" --notes-file RELEASE_NOTES.txt
+      - name: Play release notes (what's new, English + Arabic)
+        if: inputs.upload == 'closed testing'
+        run: bash tools/release/release-notes.sh whatsnew
+      - name: Upload to Play (closed testing)
+        if: inputs.upload == 'closed testing'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.assoumstudios.weddinghalltycoon
+          releaseFiles: dist/*.aab
+          track: alpha
+          status: completed
+          whatsNewDirectory: whatsnew

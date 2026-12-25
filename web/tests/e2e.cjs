@@ -5,7 +5,7 @@ const path = require('path');
 (async () => {
   const [url = 'http://localhost:5173/', out = '.', lang = 'en', vw = '1280', vh = '720'] = process.argv.slice(2);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const page = await browser.newPage({ viewport: { width: +vw, height: +vh } });
+  const page = await browser.newPage({ viewport: { width: +vw, height: +vh }, deviceScaleFactor: +(process.env.DSF || 1) });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
@@ -21,7 +21,12 @@ const path = require('path');
   const opts = await page.$$('.custom-panel .opt'); if (opts.length > 1) { await opts[1].click(); await page.waitForTimeout(1500); }
   await shot('06-customize-female');
   if (opts.length) { await (await page.$$('.custom-panel .opt'))[0].click(); await page.waitForTimeout(1200); }
-  await click('#btn-start-empire'); await page.waitForTimeout(4000); await shot('07-day');
+  await click('#btn-start-empire'); await page.waitForTimeout(4000);
+  // STORE=1: clean captures for the Play listing (no tutorial notes, popups answered)
+  const STORE = !!process.env.STORE;
+  const clean = async () => { if (STORE) await page.evaluate(() => { document.querySelectorAll('.guide').forEach((e) => e.remove()); }); };
+  if (STORE) { await page.evaluate(() => { const g = window.__app.g; g.s.money = 52400; }); await page.addStyleTag({ content: '.guide{display:none!important}' }); }
+  await clean(); await shot('07-day');
   // Bookings -> meet the tutorial couple
   await click('#btn-bookings'); await page.waitForTimeout(600); await shot('08-bookings');
   await click('[data-req]'); await page.waitForTimeout(2500); await shot('09-meeting');
@@ -55,6 +60,7 @@ const path = require('path');
   let shots = 0; const t0 = Date.now();
   while (Date.now() - t0 < 140000) {
     const prob = await page.$('.problem'); if (prob) { try { await prob.click({ timeout: 1000 }); } catch {} }
+    if (STORE) { const sp = await page.$('#special-yes') || await page.$('#special-no'); if (sp) { try { await sp.click({ timeout: 1000, force: true }); } catch {} } }
     const mom = await page.$('.moment .ringbtn'); if (mom) { try { await mom.click({ timeout: 1000 }); } catch {} }
     const phase = await page.evaluate(() => window.__app.night?.sim.phase ?? 'done');
     if (phase === 'dinner' && shots === 0) { await shot('16-night-dinner'); shots++; }
